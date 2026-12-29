@@ -2,7 +2,7 @@
 
 Usage, from ``training/``::
 
-    uv run python pipeline.py held-out             # out/sets/dev.tsv, out/sets/test/*.tsv
+    uv run python pipeline.py held-out             # out/sets/dev.tsv, out/sets/test/*.tsv, out/sets/mixed/*.jsonl
     uv run python pipeline.py train recipes/X.toml # out/runs/X/
 
 A run writes its training table, its model file iff the crate reads its kind
@@ -21,6 +21,7 @@ import numpy as np
 
 import characters
 import features
+import mixed
 import models
 import sources
 from corpora import OTHER, label
@@ -75,7 +76,7 @@ ROBUSTNESS = ("ud", "ntrex")
 
 
 def held_out(splits: dict[str, Split]) -> None:
-    """Write the development table and a test table per source.
+    """Write the development table, a test table per source, and the mixed texts of ``mixed.write_mixed``.
 
     The test tables of ``ROBUSTNESS`` are also written in upper case and without accents.
     """
@@ -88,6 +89,7 @@ def held_out(splits: dict[str, Split]) -> None:
             write(OUT / f"sets/test/{name}-unaccented.tsv", [(code, without_accents(text)) for code, text in rows])
         dev.extend(held_out_rows(parts.dev, DEV_TEXTS, f"dev:{name}"))
     print(f"dev: {write(OUT / 'sets/dev.tsv', dev)} texts")
+    mixed.write_mixed(splits)
 
 
 def training_rows(recipe: Recipe, data: Data, parts: Split) -> list[tuple[str, str]]:

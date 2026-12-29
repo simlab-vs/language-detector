@@ -118,25 +118,29 @@ class HashMismatchError(Exception):
 
 
 GITHUB_API = "https://api.github.com/"
-"""Start of the URLs of release assets of the repository, which is private."""
+"""Start of the URLs of the repository's release assets."""
 
 
-def headers(url: str) -> dict[str, str]:
+def github_token() -> str | None:
+    """Give the token of ``GITHUB_TOKEN``, else of ``gh auth token``, ``None`` iff neither gives one."""
+    if token := os.environ.get("GITHUB_TOKEN", ""):
+        return token
+    try:
+        found = subprocess.run(["gh", "auth", "token"], check=False, capture_output=True, text=True)
+    except FileNotFoundError:
+        return None
+    return found.stdout.strip() or None
+
+
+def headers(url: str, token: str | None) -> dict[str, str]:
     """Give the headers of a download of ``url``.
 
-    A release asset gets the token of ``GITHUB_TOKEN``, else of ``gh auth token``.
+    A release asset is asked for as bytes, with ``token`` iff it is given.
     """
     if not url.startswith(GITHUB_API):
         return {"User-Agent": "language-detector"}
-    token = (
-        os.environ.get("GITHUB_TOKEN")
-        or subprocess.run(["gh", "auth", "token"], check=True, capture_output=True, text=True).stdout.strip()
-    )
-    return {
-        "User-Agent": "language-detector",
-        "Accept": "application/octet-stream",
-        "Authorization": f"Bearer {token}",
-    }
+    found = {"User-Agent": "language-detector", "Accept": "application/octet-stream"}
+    return found if token is None else {**found, "Authorization": f"Bearer {token}"}
 
 
 def fetch(file: File, data: Path = DATA) -> Path:
@@ -151,7 +155,8 @@ def fetch(file: File, data: Path = DATA) -> Path:
     if not target.exists():
         target.parent.mkdir(parents=True, exist_ok=True)
         partial = target.with_name(target.name + ".part")
-        request = urllib.request.Request(file.url, headers=headers(file.url))
+        token = github_token() if file.url.startswith(GITHUB_API) else None
+        request = urllib.request.Request(file.url, headers=headers(file.url, token))
         with urllib.request.urlopen(request) as response, partial.open("wb") as stream:
             while chunk := response.read(1 << 20):
                 stream.write(chunk)

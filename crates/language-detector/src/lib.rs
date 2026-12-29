@@ -10,14 +10,21 @@
 //! assert_eq!(detect("Tak for dit hurtige svar, vi ses i morgen."), Some(Detection::Language(Language::Danish)));
 //! assert_eq!(detect("Hej"), None);
 //! ```
+//!
+//! [`detect`] gives one class for the whole text. For a text that holds its message in
+//! several languages, such as English and a local language, it is usually the language
+//! with the most text. [`languages`] gives the language of each line or sentence and each
+//! language's share of the text.
 
 pub mod features;
 pub mod model;
+pub mod segments;
 
 use std::sync::LazyLock;
 
 pub use features::FeatureSpace;
 pub use model::{FormatError, Model};
+pub use segments::{Languages, Segment, Share, languages};
 
 /// A language the model detects.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -182,6 +189,11 @@ impl Detector {
 
     /// Give the class with the highest score for `text`, `None` iff [`cleaned`] gives none
     /// or the text has no letters.
+    ///
+    /// The scores are of the whole text. For a text in several languages, the class is
+    /// usually the language with the most text, but may be another of them, or
+    /// [`Detection::Other`] when no language has most of the text. [`Detector::languages`]
+    /// gives every language, and [`Languages::dominant`] the one with the most text.
     pub fn detect(&self, text: &str) -> Option<Detection> {
         let scores = self.model.scores(&cleaned(text)?)?;
         let best = (0..scores.len()).fold(0, |best, class| if scores[class] > scores[best] { class } else { best });

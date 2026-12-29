@@ -24,6 +24,14 @@ bucket. A text joins shuffled segments up to a length drawn in the bucket, or ta
 window of words from a longer segment. `ud` and `ntrex` also have tables in upper case
 and without accents.
 
+The mixed tables (`out/sets/mixed/`) hold texts in several languages, made from the
+test segments of `ud`, `ntrex` and `keycloak`: English with each other language, and
+German, French and Italian in pairs and all three, 200 texts per source, combination and
+layout. Each language gets a block of one to three segments, in a random order of the
+languages; the blocks are on lines of their own with an empty line between them, or in
+one paragraph. The blocks are not translations of each other, and Keycloak has no
+Nynorsk.
+
 ## Sources
 
 | Source       | Role     | What                                                | Licence                    |

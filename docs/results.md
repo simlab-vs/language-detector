@@ -169,6 +169,91 @@ English among the training texts of other labels: untranslated interface strings
 English paragraphs of other languages' web documents. Dropping the training texts that
 langid reads as English (the `-clean` recipes) brought the agreement to 99.4 %.
 
+## Texts in several languages
+
+Emails often hold their message in two or more languages: English and a local
+language, or German, French and Italian in Switzerland. `detect` gives one class for the
+whole text. `languages` gives the language of each line, or of each sentence of a line
+of 80 characters or more, leaving out segments too short to detect and merging
+neighbours of the same language, and each language's share of the characters.
+`uv run python mixed.py` scores it on the mixed tables of [`data.md`](data.md) and
+writes `training/out/mixed.md`, per source and combination. Bokmål and Nynorsk count as
+one language. Per text, in %:
+
+- **Found**: every language present is reported.
+- **False**: a language that is not there, or `other`, is reported.
+- **Share error**: half the sum of the absolute differences between the reported and the
+  true shares of characters, in points: the part of the text given to a wrong language.
+- **Dominant**: `detect` gives the language with the most characters. **Largest**:
+  the largest share of `languages` is that language.
+
+| Languages           | Layout    | Texts | Found | False | Share error | Dominant | Largest |
+| ------------------- | --------- | ----: | ----: | ----: | ----------: | -------: | ------: |
+| English and another | lines     | 7,600 |  98.7 |   1.4 |         0.4 |     85.0 |    99.5 |
+| English and another | paragraph | 7,600 |  87.4 |   1.5 |         4.2 |     85.1 |    96.8 |
+| de, fr              | lines     |   600 |  99.3 |   1.3 |         0.3 |     89.3 |    99.7 |
+| de, fr              | paragraph |   600 |  86.3 |   1.0 |         4.2 |     94.5 |    96.8 |
+| de, it              | lines     |   600 |  99.7 |   1.8 |         0.2 |     94.5 |    99.8 |
+| de, it              | paragraph |   600 |  89.8 |   1.2 |         3.5 |     94.7 |    97.0 |
+| fr, it              | lines     |   600 |  99.3 |   0.8 |         0.3 |     93.0 |    99.5 |
+| fr, it              | paragraph |   600 |  90.3 |   1.2 |         3.4 |     94.3 |    97.7 |
+| de, fr, it          | lines     |   600 |  99.2 |   1.5 |         0.2 |     72.3 |    99.7 |
+| de, fr, it          | paragraph |   600 |  81.0 |   1.7 |         4.3 |     70.5 |    94.2 |
+
+- **On separate lines**, as emails usually are, `languages` finds every language of 99 %
+  of the texts and reports a language that is not there in 1 to 2 %.
+- **In one paragraph** it can only split at the ends of sentences: a block whose last
+  sentence has no final punctuation is read with the next block's first sentence. It
+  finds every language of 81 to 90 % of the texts: 96 % for NTREX's news sentences, 93 %
+  for UD's, and 72 % for Keycloak's strings, which often have no final punctuation.
+- **`detect`** gives the language with the most text for 85 % of the texts of English
+  and another language, 89 to 95 % of the Swiss pairs, and 71 % of the texts in three
+  languages. Most misses are texts of nearly equal shares
+  (1,957 of the 2,510 misses in two languages have no language above 60 %). For German,
+  French and Italian together it gives `other` for a quarter of the texts: the features
+  of the whole text look like none of the three.
+
+So callers who need every language should use `languages`; `detect` is the answer for
+the whole text, usually the language with the most text, and `languages(text).dominant()`
+gives that language more reliably. `languages` takes under 80 µs on one thread for a
+mixed text of 390 characters (the mean of the UD mixed table, with `detect` and the JSON
+input and output of `language-detector-tools languages`).
+
+### Smoothing
+
+A change of language between neighbouring segments costs 3 in natural log-probability
+(`SWITCH_PENALTY`): the detections are the sequence with the highest sum of the
+segments' log-probabilities less 3 per change, so that a short sentence of uncertain
+language takes its neighbours'. Without it, each segment its own detection, long blocks
+split into sentences gave more false languages. On the texts of English and another
+language, and on the single-language test texts of 100 to 300 characters (its language
+only, UD, NTREX and Keycloak):
+
+| Penalty | Lines, found | Lines, false | Paragraph, found | Paragraph, false | Single-language, 100-300 |
+| ------- | -----------: | -----------: | ---------------: | ---------------: | -----------------------: |
+| none    |         98.8 |          3.5 |             87.9 |              3.5 |         98.1, 98.6, 98.9 |
+| 2       |         98.8 |          1.6 |             87.6 |              1.7 |         99.3, 99.4, 99.8 |
+| **3**   |         98.7 |          1.4 |             87.4 |              1.5 |         99.5, 99.6, 99.8 |
+| 4       |         98.4 |          1.1 |             87.1 |              1.2 |         99.6, 99.6, 99.8 |
+| 8       |         96.2 |          0.4 |             85.4 |              0.6 |        99.9, 99.8, 100.0 |
+
+The penalty was chosen on these tables. Splitting every line into sentences, not only
+lines of 80 characters or more, changed the mixed results by under half a point and
+cost 4 points on Keycloak's single-language texts of 12 to 19 characters.
+
+On the single-language test tables of the same sources, other languages included,
+`languages` gives the text's language and no other as often as `detect` gives the right
+answer, but on texts of 100 to 300 characters, which it may split into sentences:
+
+| Length  | UD, `languages` | UD, `detect` | NTREX, `languages` | NTREX, `detect` | Keycloak, `languages` | Keycloak, `detect` |
+| ------- | --------------: | -----------: | -----------------: | --------------: | --------------------: | -----------------: |
+| 12-19   |            78.7 |         78.7 |               74.6 |            74.6 |                  83.9 |               83.9 |
+| 20-49   |            96.4 |         96.4 |               95.0 |            95.0 |                  99.1 |               99.1 |
+| 50-99   |            99.2 |         99.2 |               99.1 |            99.1 |                  99.7 |               99.7 |
+| 100-300 |            99.5 |        100.0 |               99.6 |            99.9 |                  99.8 |              100.0 |
+
+`detect` is unchanged, so every other result of this page holds.
+
 ## Architectures
 
 The first round, before C4 (the "mixed" recipes), on the same evaluation-only tables:
