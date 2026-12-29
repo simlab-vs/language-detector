@@ -1,0 +1,55 @@
+description = "Logistic regression over 2^16 hashed n-grams of one to four characters and words, every training source, C4's English web text included"
+seed = 15
+
+[features]
+bits = 16
+longest_ngram = 4
+words = true
+
+[training]
+kind = "linear"
+hidden = 0
+epochs = 6
+batch = 256
+learning_rate = 0.02
+weight_decay = 0.0
+
+[[data]]
+source = "tatoeba"
+texts = 6000
+other_texts = 300
+leave_out = ["hun", "ind"]
+
+[[data]]
+source = "thunderbird"
+texts = 2000
+other_texts = 200
+leave_out = ["hun", "ind"]
+
+[[data]]
+source = "massive"
+texts = 2000
+other_texts = 200
+leave_out = ["hun", "ind"]
+
+[[data]]
+source = "common-voice"
+texts = 2000
+other_texts = 200
+leave_out = ["hun", "ind"]
+
+[[data]]
+source = "fineweb-2"
+texts = 3000
+other_texts = 300
+leave_out = ["hun", "ind"]
+
+[[data]]
+source = "npk"
+texts = 3000
+other_texts = 0
+
+[[data]]
+source = "c4"
+texts = 3000
+other_texts = 0

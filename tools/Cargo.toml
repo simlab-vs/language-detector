@@ -1,0 +1,48 @@
+[package]
+name = "language-detector-tools"
+description = "Feature dumps for training and predictions of the language detector and other detectors on test sets"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "language-detector-tools"
+path = "src/main.rs"
+
+[dependencies]
+language-detector = { path = "../crates/language-detector" }
+langid-rs = "=1.1.0"
+lingua = { version = "=1.8.0", default-features = false, features = [
+    "bokmal",
+    "catalan",
+    "croatian",
+    "czech",
+    "danish",
+    "dutch",
+    "english",
+    "finnish",
+    "french",
+    "german",
+    "greek",
+    "hungarian",
+    "indonesian",
+    "italian",
+    "nynorsk",
+    "polish",
+    "portuguese",
+    "romanian",
+    "russian",
+    "spanish",
+    "swedish",
+    "turkish",
+] }
+ort = { version = "=2.0.0-rc.13", default-features = false, features = ["std", "download-binaries", "copy-dylibs", "tls-native", "cuda"] }
+rayon = "1"
+serde_json = "1"
+whatlang = "=0.18.0"
+whichlang = "=0.1.1"
+
+[lints]
+workspace = true

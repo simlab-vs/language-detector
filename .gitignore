@@ -1,0 +1,5 @@
+target/
+/training/data/
+/training/out/
+.venv/
+__pycache__/

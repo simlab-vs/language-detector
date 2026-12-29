@@ -1,0 +1,50 @@
+description = "A hidden layer of 48 over the features of linear-16, then a linear layer to the classes, every training source"
+seed = 15
+
+[features]
+bits = 16
+longest_ngram = 4
+words = true
+
+[training]
+kind = "hidden"
+hidden = 48
+epochs = 6
+batch = 256
+learning_rate = 0.005
+weight_decay = 0.0
+
+[[data]]
+source = "tatoeba"
+texts = 6000
+other_texts = 300
+leave_out = ["hun", "ind"]
+
+[[data]]
+source = "thunderbird"
+texts = 2000
+other_texts = 200
+leave_out = ["hun", "ind"]
+
+[[data]]
+source = "massive"
+texts = 2000
+other_texts = 200
+leave_out = ["hun", "ind"]
+
+[[data]]
+source = "common-voice"
+texts = 2000
+other_texts = 200
+leave_out = ["hun", "ind"]
+
+[[data]]
+source = "fineweb-2"
+texts = 3000
+other_texts = 300
+leave_out = ["hun", "ind"]
+
+[[data]]
+source = "npk"
+texts = 3000
+other_texts = 0

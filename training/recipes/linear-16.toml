@@ -1,0 +1,21 @@
+description = "The first model's recipe: logistic regression over 2^16 hashed n-grams of one to four characters and words, Tatoeba only"
+seed = 15
+
+[features]
+bits = 16
+longest_ngram = 4
+words = true
+
+[training]
+kind = "linear"
+hidden = 0
+epochs = 6
+batch = 256
+learning_rate = 0.02
+weight_decay = 0.0
+
+[[data]]
+source = "tatoeba"
+texts = 6000
+other_texts = 300
+leave_out = ["hun", "ind"]

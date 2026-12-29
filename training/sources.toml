@@ -1,0 +1,2034 @@
+# Every file the training and the evaluation read, pinned by its SHA-256.
+#
+# role = "train": each segment goes to training, development or test by a hash of its
+# group (sets.py). role = "evaluate": test only, because the licence (share-alike) or the
+# purpose (an unseen domain) keeps it out of training. Non-commercial sources are excluded.
+
+[[source]]
+name = "tatoeba"
+description = "Tatoeba sentences of 45 languages, exported on 2026-12-29: short, conversational, written by volunteers"
+licence = "CC BY 2.0 FR"
+licence_url = "https://tatoeba.org/en/terms_of_use"
+role = "train"
+reader = "tatoeba"
+
+[[source.file]]
+# Release data-tatoeba-2026-12-29 of this repository.
+path = "snapshots/tatoeba-2026-12-29.tar.xz"
+url = "https://api.github.com/repos/simlab-vs/language-detector/releases/assets/964174088"
+sha256 = "847ee3a8c9448d066f7f6ab343c404db020d3a321217ebe7127479ebacc2262f"
+
+[[source]]
+name = "ud"
+description = "Test sentences of one Universal Dependencies treebank per language, release 2.19: news, web, fiction, legal and parliament text"
+licence = "CC BY-SA 4.0, CC BY-SA 3.0, CC BY 4.0 or LGPL-LR, per treebank: its README at release 2.19"
+licence_url = "https://universaldependencies.org/introduction.html#licensing"
+role = "evaluate"
+reader = "conllu"
+
+[[source.file]]
+# UD_Danish-DDT, CC BY-SA 4.0
+path = "ud/da_ddt-ud-test.conllu"
+url = "https://raw.githubusercontent.com/UniversalDependencies/UD_Danish-DDT/r2.19/da_ddt-ud-test.conllu"
+sha256 = "d4365f42a2b6390dec74e9526156a19d5686d817112e2dda7e90bd4967c63ff8"
+language = "dan"
+
+[[source.file]]
+# UD_German-GSD, CC BY-SA 4.0
+path = "ud/de_gsd-ud-test.conllu"
+url = "https://raw.githubusercontent.com/UniversalDependencies/UD_German-GSD/r2.19/de_gsd-ud-test.conllu"
+sha256 = "595070aa50b706a91dc66f17c296f7a9a25cbc75269f177c27680fb1c21528ab"
+language = "deu"
+
+[[source.file]]
+# UD_Greek-GUD, CC BY-SA 4.0
+path = "ud/el_gud-ud-test.conllu"
+url = "https://raw.githubusercontent.com/UniversalDependencies/UD_Greek-GUD/r2.19/el_gud-ud-test.conllu"
+sha256 = "1810904eb8fb9711f5c12eb0da63dc440fc42e3d41bbd24be194b59e07d19a69"
+language = "ell"
+
+[[source.file]]
+# UD_English-EWT, CC BY-SA 4.0
+path = "ud/en_ewt-ud-test.conllu"
+url = "https://raw.githubusercontent.com/UniversalDependencies/UD_English-EWT/r2.19/en_ewt-ud-test.conllu"
+sha256 = "5b5df91ca23677345b941dc58d81617753e0d2d8bee12094e2a25cead3c18973"
+language = "eng"
+
+[[source.file]]
+# UD_Spanish-AnCora, CC BY 4.0
+path = "ud/es_ancora-ud-test.conllu"
+url = "https://raw.githubusercontent.com/UniversalDependencies/UD_Spanish-AnCora/r2.19/es_ancora-ud-test.conllu"
+sha256 = "4d74d95cfe5a53eacaa7adf3b7ae6ef76a7df9806fd519113e25d74c43ad2b9c"
+language = "spa"
+
+[[source.file]]
+# UD_Finnish-TDT, CC BY-SA 4.0
+path = "ud/fi_tdt-ud-test.conllu"
+url = "https://raw.githubusercontent.com/UniversalDependencies/UD_Finnish-TDT/r2.19/fi_tdt-ud-test.conllu"
+sha256 = "3317528f16ab74333dce44051971e1ed0d115c8ffa1359a20f3bddb8e63498ee"
+language = "fin"
+
+[[source.file]]
+# UD_French-GSD, CC BY-SA 4.0
+path = "ud/fr_gsd-ud-test.conllu"
+url = "https://raw.githubusercontent.com/UniversalDependencies/UD_French-GSD/r2.19/fr_gsd-ud-test.conllu"
+sha256 = "3c79747e673809587088e2e3f62927aa050b1b7944eb7d6e7ffc2a2f4a0eb6aa"
+language = "fra"
+
+[[source.file]]
+# UD_Italian-PUD, CC BY-SA 3.0
+path = "ud/it_pud-ud-test.conllu"
+url = "https://raw.githubusercontent.com/UniversalDependencies/UD_Italian-PUD/r2.19/it_pud-ud-test.conllu"
+sha256 = "769d9774908d9e19f4bd296a0a7e93b4153ad2b60b25112555b96246d2b38f07"
+language = "ita"
+
+[[source.file]]
+# UD_Norwegian-Bokmaal, CC BY-SA 4.0
+path = "ud/no_bokmaal-ud-test.conllu"
+url = "https://raw.githubusercontent.com/UniversalDependencies/UD_Norwegian-Bokmaal/r2.19/no_bokmaal-ud-test.conllu"
+sha256 = "e30a21e4bce9c2466b5bb24daa9974933f1e35b3b5c6459415ebb12498cc10b5"
+language = "nob"
+
+[[source.file]]
+# UD_Dutch-Alpino, CC BY-SA 4.0
+path = "ud/nl_alpino-ud-test.conllu"
+url = "https://raw.githubusercontent.com/UniversalDependencies/UD_Dutch-Alpino/r2.19/nl_alpino-ud-test.conllu"
+sha256 = "3634dc8f5ea58f7a4921477051cc3427d53737143906501c5d59348f18579cc9"
+language = "nld"
+
+[[source.file]]
+# UD_Polish-PUD, CC BY-SA 4.0
+path = "ud/pl_pud-ud-test.conllu"
+url = "https://raw.githubusercontent.com/UniversalDependencies/UD_Polish-PUD/r2.19/pl_pud-ud-test.conllu"
+sha256 = "bbd1738a916f00acb32486d4830d0bed5c848a98f452fd2241eed1c4e56930e7"
+language = "pol"
+
+[[source.file]]
+# UD_Portuguese-Bosque, CC BY-SA 4.0
+path = "ud/pt_bosque-ud-test.conllu"
+url = "https://raw.githubusercontent.com/UniversalDependencies/UD_Portuguese-Bosque/r2.19/pt_bosque-ud-test.conllu"
+sha256 = "9a824650b7a02cf411f6e09b39e8fb423c85e1a5fb3a55b87e7f4c0c2ea5b3bb"
+language = "por"
+
+[[source.file]]
+# UD_Swedish-Talbanken, CC BY-SA 4.0
+path = "ud/sv_talbanken-ud-test.conllu"
+url = "https://raw.githubusercontent.com/UniversalDependencies/UD_Swedish-Talbanken/r2.19/sv_talbanken-ud-test.conllu"
+sha256 = "026ba15446aa71a687bfaddeb020f2c5fe954808befe8461fdb18315f93edfbc"
+language = "swe"
+
+[[source.file]]
+# UD_Norwegian-Nynorsk, CC BY-SA 4.0
+path = "ud/no_nynorsk-ud-test.conllu"
+url = "https://raw.githubusercontent.com/UniversalDependencies/UD_Norwegian-Nynorsk/r2.19/no_nynorsk-ud-test.conllu"
+sha256 = "11eb8d95f51d2ea0d89a03449c89658243e3fe1855ee026f15b79a774151cee8"
+language = "nno"
+
+[[source.file]]
+# UD_Catalan-AnCora, CC BY 4.0
+path = "ud/ca_ancora-ud-test.conllu"
+url = "https://raw.githubusercontent.com/UniversalDependencies/UD_Catalan-AnCora/r2.19/ca_ancora-ud-test.conllu"
+sha256 = "5f8d0ad5053cc855c658710cefc003d583f63e40f9c712a48c90f8be1d57dc2c"
+language = "cat"
+
+[[source.file]]
+# UD_Romanian-RRT, CC BY-SA 4.0
+path = "ud/ro_rrt-ud-test.conllu"
+url = "https://raw.githubusercontent.com/UniversalDependencies/UD_Romanian-RRT/r2.19/ro_rrt-ud-test.conllu"
+sha256 = "32a2f7b9fc82c1e82d9959ce8c5ec7b7840f725177aa06b497b51f6834801989"
+language = "ron"
+
+[[source.file]]
+# UD_Czech-CAC, CC BY-SA 4.0
+path = "ud/cs_cac-ud-test.conllu"
+url = "https://raw.githubusercontent.com/UniversalDependencies/UD_Czech-CAC/r2.19/cs_cac-ud-test.conllu"
+sha256 = "2f4c2c2cf793b2cbe6fb5710ec5072953de0ccb53a4e7fdf599caf4517d479ff"
+language = "ces"
+
+[[source.file]]
+# UD_Croatian-SET, CC BY-SA 4.0
+path = "ud/hr_set-ud-test.conllu"
+url = "https://raw.githubusercontent.com/UniversalDependencies/UD_Croatian-SET/r2.19/hr_set-ud-test.conllu"
+sha256 = "9d766b171f4fa06c8e6da5d1d1712cf763d80d294f45b92ae96ef4c6e6c649e5"
+language = "hrv"
+
+[[source.file]]
+# UD_Turkish-BOUN, CC BY-SA 4.0
+path = "ud/tr_boun-ud-test.conllu"
+url = "https://raw.githubusercontent.com/UniversalDependencies/UD_Turkish-BOUN/r2.19/tr_boun-ud-test.conllu"
+sha256 = "c7f234f6a7c1b7025f8cab9025239286836e971b653fb1dd3f266a84ac74dbeb"
+language = "tur"
+
+[[source.file]]
+# UD_Indonesian-GSD, CC BY-SA 4.0
+path = "ud/id_gsd-ud-test.conllu"
+url = "https://raw.githubusercontent.com/UniversalDependencies/UD_Indonesian-GSD/r2.19/id_gsd-ud-test.conllu"
+sha256 = "155171c985bc04b12aa9dfa5704fa686a9fb8182cd2d1f42c3ede828e1502e70"
+language = "ind"
+
+[[source.file]]
+# UD_Russian-GSD, CC BY-SA 4.0
+path = "ud/ru_gsd-ud-test.conllu"
+url = "https://raw.githubusercontent.com/UniversalDependencies/UD_Russian-GSD/r2.19/ru_gsd-ud-test.conllu"
+sha256 = "f0154fdc5a057de719bee82ae753bce2aba9ec99873d2aff4ae6c55310374c13"
+language = "rus"
+
+[[source.file]]
+# UD_Icelandic-Modern, CC BY-SA 4.0
+path = "ud/is_modern-ud-test.conllu"
+url = "https://raw.githubusercontent.com/UniversalDependencies/UD_Icelandic-Modern/r2.19/is_modern-ud-test.conllu"
+sha256 = "d746fdc1c4ea1aea83e9136293aca2b57028e8fbb43229d3d57ba5cb4fcbc412"
+language = "isl"
+
+[[source.file]]
+# UD_Faroese-FarPaHC, CC BY-SA 4.0
+path = "ud/fo_farpahc-ud-test.conllu"
+url = "https://raw.githubusercontent.com/UniversalDependencies/UD_Faroese-FarPaHC/r2.19/fo_farpahc-ud-test.conllu"
+sha256 = "9ac33677187e07dacdb706210e28141556ad542d5a63e7b26419c7172f5caaa2"
+language = "fao"
+
+[[source.file]]
+# UD_Afrikaans-AfriBooms, CC BY-SA 4.0
+path = "ud/af_afribooms-ud-test.conllu"
+url = "https://raw.githubusercontent.com/UniversalDependencies/UD_Afrikaans-AfriBooms/r2.19/af_afribooms-ud-test.conllu"
+sha256 = "e41f9111795ea733f91a93787e76a3191a088c213375c50f8ec6a9597a94e967"
+language = "afr"
+
+[[source.file]]
+# UD_Galician-TreeGal, LGPL-LR
+path = "ud/gl_treegal-ud-test.conllu"
+url = "https://raw.githubusercontent.com/UniversalDependencies/UD_Galician-TreeGal/r2.19/gl_treegal-ud-test.conllu"
+sha256 = "685d6f2e8d4fc819247c9c1fafdcca310f9796522c22672733690fd751673817"
+language = "glg"
+
+[[source.file]]
+# UD_Slovak-SNK, CC BY-SA 4.0
+path = "ud/sk_snk-ud-test.conllu"
+url = "https://raw.githubusercontent.com/UniversalDependencies/UD_Slovak-SNK/r2.19/sk_snk-ud-test.conllu"
+sha256 = "3cdd11080a868685cf1fd5d20274603754aea00930847130c5d9e1b90ff5136b"
+language = "slk"
+
+[[source.file]]
+# UD_Ukrainian-ParlaMint, CC BY-SA 4.0
+path = "ud/uk_parlamint-ud-test.conllu"
+url = "https://raw.githubusercontent.com/UniversalDependencies/UD_Ukrainian-ParlaMint/r2.19/uk_parlamint-ud-test.conllu"
+sha256 = "fca031d34175de322c45684b1a329b541ef9b153d6fedbc1edef25fe05db1628"
+language = "ukr"
+
+[[source.file]]
+# UD_Luxembourgish-LuxBank, CC BY-SA 4.0
+path = "ud/lb_luxbank-ud-test.conllu"
+url = "https://raw.githubusercontent.com/UniversalDependencies/UD_Luxembourgish-LuxBank/r2.19/lb_luxbank-ud-test.conllu"
+sha256 = "75f0a411ce12907ea6cf408ae31c1b662311f56a95630f4290069eda866d7574"
+language = "ltz"
+
+[[source.file]]
+# UD_Latvian-LVTB, CC BY-SA 4.0
+path = "ud/lv_lvtb-ud-test.conllu"
+url = "https://raw.githubusercontent.com/UniversalDependencies/UD_Latvian-LVTB/r2.19/lv_lvtb-ud-test.conllu"
+sha256 = "538d7b4d975f50513c1d31249debb3eb8072a75a215d240d2cf46e4c91afacfd"
+language = "lav"
+
+[[source]]
+name = "thunderbird"
+description = "Thunderbird's interface strings in 78 locales at commit f070fd3d: menus, buttons, notices and messages of an email client"
+licence = "MPL-2.0"
+licence_url = "https://github.com/thunderbird/thunderbird-l10n/blob/f070fd3dfe6724ac3e14592c7eb51874884d2c45/LICENSE"
+role = "train"
+reader = "mozilla"
+
+[[source.file]]
+path = "thunderbird/thunderbird-l10n-f070fd3d.tar.gz"
+url = "https://codeload.github.com/thunderbird/thunderbird-l10n/tar.gz/f070fd3dfe6724ac3e14592c7eb51874884d2c45"
+sha256 = "666aba21f3a61a195e08e2254ac47c7c802c05b3c47db9b49ffca8e9a16b3adb"
+
+[[source]]
+name = "massive"
+description = "Amazon MASSIVE 1.1: voice assistant utterances translated into 51 locales, its own train, validation and test partitions"
+licence = "CC BY 4.0"
+licence_url = "https://github.com/alexa/massive/blob/main/NOTICE.md"
+role = "train"
+reader = "parquet"
+
+[[source.file]]
+path = "massive/da-DK/train.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/da-DK/train/0000.parquet"
+sha256 = "0249e4e447eb9cfc4c8270b2568aac4e95676ebc24b88f70f9ec41ae3b708a63"
+language = "dan"
+split = "train"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/da-DK/validation.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/da-DK/validation/0000.parquet"
+sha256 = "1494b94dd9cf72131091329df5198a3677f2501fec649b7c9249f8109bc6b850"
+language = "dan"
+split = "dev"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/da-DK/test.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/da-DK/test/0000.parquet"
+sha256 = "10f55ded56a212c8d305f93651aa26269bde7316028f0c032ae8d0e1b71bf229"
+language = "dan"
+split = "test"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/de-DE/train.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/de-DE/train/0000.parquet"
+sha256 = "49ae57c8c2ee50f5d14df0fbbb275b3c2429ba71ec0e823ee975d40ed6c6bbdc"
+language = "deu"
+split = "train"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/de-DE/validation.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/de-DE/validation/0000.parquet"
+sha256 = "42797d430834f891c85413b8b421bcbd852d9ccbb082f203b33ac821c3a7c583"
+language = "deu"
+split = "dev"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/de-DE/test.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/de-DE/test/0000.parquet"
+sha256 = "3f15d6dcac758a56b4528a06b002252846208ebb8101f6159bc16ed836c55982"
+language = "deu"
+split = "test"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/el-GR/train.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/el-GR/train/0000.parquet"
+sha256 = "9545917aabe91ed5b0a3f7301f7a26ebfb14bebd1edc4f4ea3b768422de21a90"
+language = "ell"
+split = "train"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/el-GR/validation.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/el-GR/validation/0000.parquet"
+sha256 = "9937cca72f5036df215545ff7926b0b9ecb9cdbbf50469cf7129213c92cbd5cb"
+language = "ell"
+split = "dev"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/el-GR/test.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/el-GR/test/0000.parquet"
+sha256 = "54e76c55ff0af230643d704d6bf36954c654ecf68f0feaa0e43347f991d8ed3c"
+language = "ell"
+split = "test"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/en-US/train.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/en-US/train/0000.parquet"
+sha256 = "9c8b3ce8a96ec3b0d4aee104d8778d9f6bacdbd18f2cea232f6d8333d24401b1"
+language = "eng"
+split = "train"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/en-US/validation.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/en-US/validation/0000.parquet"
+sha256 = "cf22bf142963c86ee164c5bb1fe22c67c1261df5c52dfd7217ea87b977c7bb43"
+language = "eng"
+split = "dev"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/en-US/test.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/en-US/test/0000.parquet"
+sha256 = "c418da9a5f3a7425b5cf44941bcea032a31040dbda2da85e0dd9323785c7731e"
+language = "eng"
+split = "test"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/es-ES/train.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/es-ES/train/0000.parquet"
+sha256 = "e8f98e62b3ab88bbf974033647d79a44162bc555c559d0a8a0a201ccba596c0d"
+language = "spa"
+split = "train"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/es-ES/validation.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/es-ES/validation/0000.parquet"
+sha256 = "c30e484522baf622329c740ca641fed1d5cb5f1f11dc877e49763e0bd1f8f92a"
+language = "spa"
+split = "dev"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/es-ES/test.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/es-ES/test/0000.parquet"
+sha256 = "ca94eebc836e61e8bc530966c6565bb2c2b9d6184cc910c767c7fa6a9563de19"
+language = "spa"
+split = "test"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/fi-FI/train.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/fi-FI/train/0000.parquet"
+sha256 = "698f297f87127b6e5c6953399aa5f52fdf2b496d5f4c845c606e5d66aefe7af7"
+language = "fin"
+split = "train"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/fi-FI/validation.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/fi-FI/validation/0000.parquet"
+sha256 = "d316a262df69073b6303966a3bdc186d0e992f67d4474f367d003c3805917708"
+language = "fin"
+split = "dev"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/fi-FI/test.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/fi-FI/test/0000.parquet"
+sha256 = "3e41ad98f5d0cfa7250ed4f77742f7b26405dc4430a5d385a48e43e870ec7339"
+language = "fin"
+split = "test"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/fr-FR/train.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/fr-FR/train/0000.parquet"
+sha256 = "a0fb21165c712c6ea1522762413bdec41dd6d4bd2d37012277a04344a04d53c1"
+language = "fra"
+split = "train"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/fr-FR/validation.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/fr-FR/validation/0000.parquet"
+sha256 = "b3ecfea4a6024347d63511a078e00f40abc1017382c5928f92ed59eb9c992606"
+language = "fra"
+split = "dev"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/fr-FR/test.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/fr-FR/test/0000.parquet"
+sha256 = "aacd57aa2bcf6e1d037a350a41b70cb756bbf51199d2023f40a3ebb9d38a1981"
+language = "fra"
+split = "test"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/it-IT/train.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/it-IT/train/0000.parquet"
+sha256 = "b02b3b92d5fc26c07f75da89c8bc25619b97f79413e8e369415e94b6c2e7f74d"
+language = "ita"
+split = "train"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/it-IT/validation.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/it-IT/validation/0000.parquet"
+sha256 = "3c9da1f804d0ed144c5110de6def673bdf23a779888cdbb7902e60dc800ed77c"
+language = "ita"
+split = "dev"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/it-IT/test.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/it-IT/test/0000.parquet"
+sha256 = "db30bd1b876d3357cca2f3205a9b03ae53b49395722f25bffb7c3dcc796a4610"
+language = "ita"
+split = "test"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/nb-NO/train.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/nb-NO/train/0000.parquet"
+sha256 = "1d9997e199ac00114a62aaf2d306f0625ed888c797329c89b5e13a4dc9aedb29"
+language = "nob"
+split = "train"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/nb-NO/validation.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/nb-NO/validation/0000.parquet"
+sha256 = "c88309d7b14d7a36f0bd50b9deb98338590cc30ba47ee28d72b4bf85504cf7cd"
+language = "nob"
+split = "dev"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/nb-NO/test.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/nb-NO/test/0000.parquet"
+sha256 = "2abc9a5f3b98aa4802aeb6e7f858cc95642f134780ad5a457decb7b642b8eb76"
+language = "nob"
+split = "test"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/nl-NL/train.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/nl-NL/train/0000.parquet"
+sha256 = "5b9ab7c59e8d9d6289cd7715742436ba2e0a01abe3b86f7fad4f67a3f2dbb2a3"
+language = "nld"
+split = "train"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/nl-NL/validation.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/nl-NL/validation/0000.parquet"
+sha256 = "c895d20f67283dcf9762a427656fd5865dfc3a04f9f117c993270a7b186b4a10"
+language = "nld"
+split = "dev"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/nl-NL/test.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/nl-NL/test/0000.parquet"
+sha256 = "4cfaf06796320aba9e29866caf34594a988bf6c15139e7d4c4d41a2cffc2c186"
+language = "nld"
+split = "test"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/pl-PL/train.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/pl-PL/train/0000.parquet"
+sha256 = "6d58d989589375ea43ea02bf8bf3fa131b9876e6d21a55502ef021fad061c8e2"
+language = "pol"
+split = "train"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/pl-PL/validation.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/pl-PL/validation/0000.parquet"
+sha256 = "50becee90eac079d6c112673984a73b8134c73284866e418192092cb936053f2"
+language = "pol"
+split = "dev"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/pl-PL/test.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/pl-PL/test/0000.parquet"
+sha256 = "0a4cddb8eb96d1ced67fbf2bcc27b57d3fb4b80bb1a4e28c46f257b799725bfb"
+language = "pol"
+split = "test"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/pt-PT/train.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/pt-PT/train/0000.parquet"
+sha256 = "8d20e88b3fd616af8c60591b4300b6816fa1d746f68c7bcea828803be333843b"
+language = "por"
+split = "train"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/pt-PT/validation.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/pt-PT/validation/0000.parquet"
+sha256 = "e394be53cc956f82a546d4e4103fdacecc155de20354a780bf1a702e393b60a6"
+language = "por"
+split = "dev"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/pt-PT/test.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/pt-PT/test/0000.parquet"
+sha256 = "99f5b531928d1cd837e4427def29f5827af49dbd9742af458d71d3378b284ec4"
+language = "por"
+split = "test"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/sv-SE/train.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/sv-SE/train/0000.parquet"
+sha256 = "6c72ff369b91ec7b4d7e281d4261269ca9ac4054ee1d18d82ae5de49436d2d70"
+language = "swe"
+split = "train"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/sv-SE/validation.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/sv-SE/validation/0000.parquet"
+sha256 = "5d5c2205da5dc208d1e88ad52d57a7f623bb7bf0c760c3690caf60537d3847ae"
+language = "swe"
+split = "dev"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/sv-SE/test.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/sv-SE/test/0000.parquet"
+sha256 = "1a62db57d5d6fd03fc32515ebe90952bea55dae8c154df2ae18b3a67c37d781a"
+language = "swe"
+split = "test"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/af-ZA/train.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/af-ZA/train/0000.parquet"
+sha256 = "b082c93dc2fc62c216f53366977a17402d3a650f69ad8bae2c2ac9d48b525e10"
+language = "afr"
+split = "train"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/af-ZA/validation.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/af-ZA/validation/0000.parquet"
+sha256 = "d8656f94e27d8da5cac8a2f86008c077a83376231b181d439c02ef4a7b0daa03"
+language = "afr"
+split = "dev"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/af-ZA/test.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/af-ZA/test/0000.parquet"
+sha256 = "17d2160c76324291ac9ade669058f3d9b8dcb2d15a700c0c70e7ab5f52b1438f"
+language = "afr"
+split = "test"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/ar-SA/train.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/ar-SA/train/0000.parquet"
+sha256 = "39f70ecf4468d75dbdf8fc302e3870ac11e96c23c69b6b38d6ae8dce85d7daa7"
+language = "ara"
+split = "train"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/ar-SA/validation.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/ar-SA/validation/0000.parquet"
+sha256 = "c115c2649645c19dd1770704da10ae79a957e59b6ea71575be2b3fd3e21c99e1"
+language = "ara"
+split = "dev"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/ar-SA/test.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/ar-SA/test/0000.parquet"
+sha256 = "fabc7afec26a29ec31c2deb016d47f9a4e38c33fa63c4b92b9f069e2b9f1054c"
+language = "ara"
+split = "test"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/ca-ES/train.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/ca-ES/train/0000.parquet"
+sha256 = "1ab611d36583f3c8b4f8fa3d8bb687e32ac8a2d61ff48bbc89368498c81a4b15"
+language = "cat"
+split = "train"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/ca-ES/validation.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/ca-ES/validation/0000.parquet"
+sha256 = "85d8540219c2e06262c8de19529a8c7b67f4b4c8e819e4ab87cf3c12e335568f"
+language = "cat"
+split = "dev"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/ca-ES/test.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/ca-ES/test/0000.parquet"
+sha256 = "be25de215c46b418939f37a44b2c739a0b21202245d1eb234885fbf0cbfaa155"
+language = "cat"
+split = "test"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/cy-GB/train.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/cy-GB/train/0000.parquet"
+sha256 = "60215d66249c9bd229f6bfb96b16d61c26c301b9371bfecc658cc655023bd748"
+language = "cym"
+split = "train"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/cy-GB/validation.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/cy-GB/validation/0000.parquet"
+sha256 = "30de2b13797d22204c083ddf926ef1110091b8737c5c80a7ee199f8bb18471a4"
+language = "cym"
+split = "dev"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/cy-GB/test.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/cy-GB/test/0000.parquet"
+sha256 = "a0e72aee00032ee350369de00423cc12f8d7095313d08aa0d01a63dbc55bf776"
+language = "cym"
+split = "test"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/he-IL/train.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/he-IL/train/0000.parquet"
+sha256 = "f16d4d32ffee6a0259f407603ee95d7ec8b71873284fc4c135399c78c7c323ab"
+language = "heb"
+split = "train"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/he-IL/validation.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/he-IL/validation/0000.parquet"
+sha256 = "7ba738c91eb416eb88835cbda2806af31d902eeb28fc2d1c06d2e21daa2b0bd8"
+language = "heb"
+split = "dev"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/he-IL/test.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/he-IL/test/0000.parquet"
+sha256 = "c26f881c0944a774e86c9cbf39372f3b0d9204b9ce10257699bc9f88fae46071"
+language = "heb"
+split = "test"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/hi-IN/train.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/hi-IN/train/0000.parquet"
+sha256 = "b12732fe7be6a30a08700df8fa5996086d24685f2b41175d022ca2d512478fb9"
+language = "hin"
+split = "train"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/hi-IN/validation.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/hi-IN/validation/0000.parquet"
+sha256 = "2b6641171515b027c278df075b2e1095b9d2400b1de660f48f53d1d13f8dbfe0"
+language = "hin"
+split = "dev"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/hi-IN/test.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/hi-IN/test/0000.parquet"
+sha256 = "f09ebfb9519169e5920785a1d6225d5d352c7de4a002235af99765147d219875"
+language = "hin"
+split = "test"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/hu-HU/train.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/hu-HU/train/0000.parquet"
+sha256 = "5f766c9f18613e23f1742a5d772129a451a94de643519ecbcf549e2bcb8fae05"
+language = "hun"
+split = "train"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/hu-HU/validation.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/hu-HU/validation/0000.parquet"
+sha256 = "555bd3d39f538c71edaf19fff61362375660c020806a5e86fcb8f0de08416ace"
+language = "hun"
+split = "dev"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/hu-HU/test.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/hu-HU/test/0000.parquet"
+sha256 = "e21e751ba634b8d0367834a336d077d5e750d4c216d73a9b0190762a94d1433e"
+language = "hun"
+split = "test"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/id-ID/train.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/id-ID/train/0000.parquet"
+sha256 = "92cc23032b84abde48e655b907391601d2022a528bfa65e20061e86ade717206"
+language = "ind"
+split = "train"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/id-ID/validation.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/id-ID/validation/0000.parquet"
+sha256 = "c28baaedc8ba55c2765ea12c963830c5125bdd28a9f1c597d77dfcdce32e9ab7"
+language = "ind"
+split = "dev"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/id-ID/test.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/id-ID/test/0000.parquet"
+sha256 = "f79f35050f8307bc1e256d27bb2bf377a1f011c1883ffa41f1a258eb24edfebe"
+language = "ind"
+split = "test"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/is-IS/train.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/is-IS/train/0000.parquet"
+sha256 = "3755ac152b1788a765fd3e9dbfc6f6c6d6526dac3daf2995a55e4c25477658a0"
+language = "isl"
+split = "train"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/is-IS/validation.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/is-IS/validation/0000.parquet"
+sha256 = "a686c5314b43866db972059a4b1f7f5698bd24175c262dcd39c83c70d6a3c746"
+language = "isl"
+split = "dev"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/is-IS/test.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/is-IS/test/0000.parquet"
+sha256 = "fd024308a7e1ebb48bbb9158fd49b8504dd079d563d43d14ff4de7a15d4113ba"
+language = "isl"
+split = "test"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/ja-JP/train.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/ja-JP/train/0000.parquet"
+sha256 = "90fb4b86ba1b6ff76d07deb21c9b4d08a5fba329e09f79c14ae64a5c01fb1c6e"
+language = "jpn"
+split = "train"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/ja-JP/validation.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/ja-JP/validation/0000.parquet"
+sha256 = "c98ddb8e6f3c172fdc42c5a0653adc2bf8e2160ae13d4a23fef67b84bdff437e"
+language = "jpn"
+split = "dev"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/ja-JP/test.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/ja-JP/test/0000.parquet"
+sha256 = "017d55af0c9d90faa93363798976570e0f58c3c1f90bbdc4be45da43c1310d01"
+language = "jpn"
+split = "test"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/ko-KR/train.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/ko-KR/train/0000.parquet"
+sha256 = "3b5e11303fb75aa42d70b5be42b5052192c17911363388c8c15749f61a9c6d00"
+language = "kor"
+split = "train"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/ko-KR/validation.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/ko-KR/validation/0000.parquet"
+sha256 = "cce429518bfd53056bb83ef49a21222a2581fbeb0eed874bf9aeb426d5756d07"
+language = "kor"
+split = "dev"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/ko-KR/test.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/ko-KR/test/0000.parquet"
+sha256 = "3e16361b8d1ecdf2de25684883f9b70a84b5397b965b393be957b9341c15bcfa"
+language = "kor"
+split = "test"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/lv-LV/train.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/lv-LV/train/0000.parquet"
+sha256 = "b9bd1cb605b9017ff29f21fd233911af5df73b74143afb713d39161fcbd25d23"
+language = "lav"
+split = "train"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/lv-LV/validation.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/lv-LV/validation/0000.parquet"
+sha256 = "0cf1e680c76f09e9a61dc5531d064e9be57e7ad197530fa0ba521d2cc72554a2"
+language = "lav"
+split = "dev"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/lv-LV/test.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/lv-LV/test/0000.parquet"
+sha256 = "71aad929c35ee9c3e830968490946f4f239826f33101fd68f4a6a3685ac44fe1"
+language = "lav"
+split = "test"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/ro-RO/train.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/ro-RO/train/0000.parquet"
+sha256 = "2e8d38290ca7dcc5dfbd77dda22c8e8558f5e1326b2e3818d6a92bab083a27ab"
+language = "ron"
+split = "train"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/ro-RO/validation.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/ro-RO/validation/0000.parquet"
+sha256 = "521f9570f019be7601643987f219b3166ceddbd7508ebbbc69cc7ecdf8afa591"
+language = "ron"
+split = "dev"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/ro-RO/test.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/ro-RO/test/0000.parquet"
+sha256 = "38c2971641f85825f753eef79fcec47ce2aad317ec3ebd1aecc174224851de5a"
+language = "ron"
+split = "test"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/ru-RU/train.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/ru-RU/train/0000.parquet"
+sha256 = "89ecdc8ddfd00b38d05624c8061dbd10ea7b63f4587ee82750e0e48ebdfb91eb"
+language = "rus"
+split = "train"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/ru-RU/validation.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/ru-RU/validation/0000.parquet"
+sha256 = "49e6bcaa82d747583052e04f150b99a059eaa15834fced08aaec5548c58a8be4"
+language = "rus"
+split = "dev"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/ru-RU/test.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/ru-RU/test/0000.parquet"
+sha256 = "d53f1c58d753e64b7cf7f10face6c4a57ac93e7f9db82826b43058eacaf2e46a"
+language = "rus"
+split = "test"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/sl-SL/train.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/sl-SL/train/0000.parquet"
+sha256 = "831e9f7012a98c86c8ce03e0b8ba3aa7642e012861826ba48a6a21ad5afe01ea"
+language = "slv"
+split = "train"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/sl-SL/validation.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/sl-SL/validation/0000.parquet"
+sha256 = "66532a9c75a19da88f189c8810427a8f52d35fcbf55a914df9399e121bc79daf"
+language = "slv"
+split = "dev"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/sl-SL/test.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/sl-SL/test/0000.parquet"
+sha256 = "a3025a598c76753e14534bd5d411b304a90a62f4af635f02e4a41307628deb2c"
+language = "slv"
+split = "test"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/sq-AL/train.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/sq-AL/train/0000.parquet"
+sha256 = "a238be3590e8053635af695b632c6009c40d7d16433c28e89e9e682a0f86d2af"
+language = "sqi"
+split = "train"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/sq-AL/validation.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/sq-AL/validation/0000.parquet"
+sha256 = "3c3439c80708b4596dd9b73d717bb552f15d572146e301a9259c6e619da1b9f4"
+language = "sqi"
+split = "dev"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/sq-AL/test.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/sq-AL/test/0000.parquet"
+sha256 = "c5e893a3accb21e771c84416444bbfbe6382a7591d35d696985d664d2a8aa839"
+language = "sqi"
+split = "test"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/sw-KE/train.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/sw-KE/train/0000.parquet"
+sha256 = "a41fe8941a40c24dcc3f4895f6b37f27bc80bf5f94016ae6ec46f6346950e23b"
+language = "swa"
+split = "train"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/sw-KE/validation.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/sw-KE/validation/0000.parquet"
+sha256 = "2be889aef7056c14170c93b2f713841b4656df7ee62f683c24fb4a81f39d51fa"
+language = "swa"
+split = "dev"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/sw-KE/test.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/sw-KE/test/0000.parquet"
+sha256 = "edef2ab3dda2fc48eb8b4f1ebd35d0d74706f999703952b5805694b243314cb1"
+language = "swa"
+split = "test"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/tl-PH/train.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/tl-PH/train/0000.parquet"
+sha256 = "0254f581cf859eea657dbf7798dedc3bc18223693315e5b120fce9ebce7081f4"
+language = "tgl"
+split = "train"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/tl-PH/validation.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/tl-PH/validation/0000.parquet"
+sha256 = "b0a067323703f1af934ad87484c6b6931400bd9277c5366ea51115c678372b9e"
+language = "tgl"
+split = "dev"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/tl-PH/test.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/tl-PH/test/0000.parquet"
+sha256 = "be23839ccf32bbce1fd7999937ce9833b2e2f8f8fb222ee379b953337fbf7062"
+language = "tgl"
+split = "test"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/tr-TR/train.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/tr-TR/train/0000.parquet"
+sha256 = "661d37268cf05ecfd4d6471c2c42d9f3de532bea4b978ac92d731e8117a73dda"
+language = "tur"
+split = "train"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/tr-TR/validation.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/tr-TR/validation/0000.parquet"
+sha256 = "84c8ca7e45ae0e334ac06757153d7343c5e10ee924e8d2eb85a8501ee325c7aa"
+language = "tur"
+split = "dev"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/tr-TR/test.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/tr-TR/test/0000.parquet"
+sha256 = "f4eed8e1230df594c8aabf26d2c32b2309b2acce3de46cba7b6a33e8c05f1601"
+language = "tur"
+split = "test"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/vi-VN/train.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/vi-VN/train/0000.parquet"
+sha256 = "e360aeb04dd992873365c820e96b16b0783212407c5d935061807b3b2b7b0c7d"
+language = "vie"
+split = "train"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/vi-VN/validation.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/vi-VN/validation/0000.parquet"
+sha256 = "c693b12c3a3e52425cf9ed68df01e073d30546fcdfb7d821529914258bde72f5"
+language = "vie"
+split = "dev"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/vi-VN/test.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/vi-VN/test/0000.parquet"
+sha256 = "af38f1da3143d8ed44604158992d92daa0235201301da856b58ae38c7a1cb757"
+language = "vie"
+split = "test"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/zh-CN/train.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/zh-CN/train/0000.parquet"
+sha256 = "ff3f4ff65f2e7419ec8ee01f9e5e8f50b500fd1fdc4affcb29dc57e04aa7a6bf"
+language = "zho"
+split = "train"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/zh-CN/validation.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/zh-CN/validation/0000.parquet"
+sha256 = "582f45a93e7a5b8f8094746b585f12e5f98ba13be3ee1a42ee4d866f190d7506"
+language = "zho"
+split = "dev"
+options = { text = "utt", group = "id" }
+
+[[source.file]]
+path = "massive/zh-CN/test.parquet"
+url = "https://huggingface.co/datasets/AmazonScience/massive/resolve/ed58ac423a2f4121720918bf5301577edce4ffd3/zh-CN/test/0000.parquet"
+sha256 = "7eca92a47e6bffeec3fc7de751948b82904680353a42eef7e8c6fdbe89adb2db"
+language = "zho"
+split = "test"
+options = { text = "utt", group = "id" }
+
+[[source]]
+name = "common-voice"
+description = "Common Voice sentences for reading aloud, from its sentence collector, at commit b5b5967a"
+licence = "CC0 1.0"
+licence_url = "https://github.com/common-voice/common-voice/blob/b5b5967a2acfd6c7d206f24b635af395c6e6ff1e/server/data/LICENSE"
+role = "train"
+reader = "lines"
+
+[[source.file]]
+path = "common-voice/da.txt"
+url = "https://raw.githubusercontent.com/common-voice/common-voice/b5b5967a2acfd6c7d206f24b635af395c6e6ff1e/server/data/da/sentence-collector.txt"
+sha256 = "19682815907a801cb598821864a46b6c689397439fcf8e90fe71a8f382e97225"
+language = "dan"
+
+[[source.file]]
+path = "common-voice/de.txt"
+url = "https://raw.githubusercontent.com/common-voice/common-voice/b5b5967a2acfd6c7d206f24b635af395c6e6ff1e/server/data/de/sentence-collector.txt"
+sha256 = "de6bd33fc5742350690fa4be6197aafd9be2c6c9fe4b70b8c5c8670971acc117"
+language = "deu"
+
+[[source.file]]
+path = "common-voice/el.txt"
+url = "https://raw.githubusercontent.com/common-voice/common-voice/b5b5967a2acfd6c7d206f24b635af395c6e6ff1e/server/data/el/sentence-collector.txt"
+sha256 = "de2e862f1c909b8001347bdd6a09fbc2992d8f0929c70cc3bad621c0e97c8d8a"
+language = "ell"
+
+[[source.file]]
+path = "common-voice/en.txt"
+url = "https://raw.githubusercontent.com/common-voice/common-voice/b5b5967a2acfd6c7d206f24b635af395c6e6ff1e/server/data/en/sentence-collector.txt"
+sha256 = "31ac8e200449ebd7aee4a8c6bd16d4dafd076cf11f7c3efe1035f0283712d136"
+language = "eng"
+
+[[source.file]]
+path = "common-voice/es.txt"
+url = "https://raw.githubusercontent.com/common-voice/common-voice/b5b5967a2acfd6c7d206f24b635af395c6e6ff1e/server/data/es/sentence-collector.txt"
+sha256 = "0a125f0d1cd892c5d727abb8006f5fb964ef9fe1e41bdf4afd3c4b845c47286b"
+language = "spa"
+
+[[source.file]]
+path = "common-voice/fi.txt"
+url = "https://raw.githubusercontent.com/common-voice/common-voice/b5b5967a2acfd6c7d206f24b635af395c6e6ff1e/server/data/fi/sentence-collector.txt"
+sha256 = "adaea8c2b9a85fa49cb017c3549bf6b23ca878eb36837765a4e3a6c67ff2e741"
+language = "fin"
+
+[[source.file]]
+path = "common-voice/fr.txt"
+url = "https://raw.githubusercontent.com/common-voice/common-voice/b5b5967a2acfd6c7d206f24b635af395c6e6ff1e/server/data/fr/sentence-collector.txt"
+sha256 = "214f3d5b0110e86e3f2018ca6971b918db8ad5cc4c5612ebab58cd0849fb0715"
+language = "fra"
+
+[[source.file]]
+path = "common-voice/it.txt"
+url = "https://raw.githubusercontent.com/common-voice/common-voice/b5b5967a2acfd6c7d206f24b635af395c6e6ff1e/server/data/it/sentence-collector.txt"
+sha256 = "5917d71dc7e6e245becc1b50df04a650aea6877737bca3a9b60541b3f230c86e"
+language = "ita"
+
+[[source.file]]
+path = "common-voice/nb-NO.txt"
+url = "https://raw.githubusercontent.com/common-voice/common-voice/b5b5967a2acfd6c7d206f24b635af395c6e6ff1e/server/data/nb-NO/sentence-collector.txt"
+sha256 = "c8ae858f742df92673e7947fb5c54106099b2e7941bfac4db247c80513d372be"
+language = "nob"
+
+[[source.file]]
+path = "common-voice/nl.txt"
+url = "https://raw.githubusercontent.com/common-voice/common-voice/b5b5967a2acfd6c7d206f24b635af395c6e6ff1e/server/data/nl/sentence-collector.txt"
+sha256 = "92c6c47187a587f9cdb03516beb73b857ebcc65ff77800039e5cc38cfea980de"
+language = "nld"
+
+[[source.file]]
+path = "common-voice/nn-NO.txt"
+url = "https://raw.githubusercontent.com/common-voice/common-voice/b5b5967a2acfd6c7d206f24b635af395c6e6ff1e/server/data/nn-NO/sentence-collector.txt"
+sha256 = "7bd38bada94afe80eb3efa3ab73939855ea6fc81dd89fd6632f10106f5926294"
+language = "nno"
+
+[[source.file]]
+path = "common-voice/pl.txt"
+url = "https://raw.githubusercontent.com/common-voice/common-voice/b5b5967a2acfd6c7d206f24b635af395c6e6ff1e/server/data/pl/sentence-collector.txt"
+sha256 = "5575dfb260f46f28a37b9b9b251faab3440a9112d9726be1bf46b38db3a8384e"
+language = "pol"
+
+[[source.file]]
+path = "common-voice/pt.txt"
+url = "https://raw.githubusercontent.com/common-voice/common-voice/b5b5967a2acfd6c7d206f24b635af395c6e6ff1e/server/data/pt/sentence-collector.txt"
+sha256 = "bdabc8258ab0955aada07f75f31fae9fad8b1ca5d40899b92074610bb5aed13d"
+language = "por"
+
+[[source.file]]
+path = "common-voice/sv-SE.txt"
+url = "https://raw.githubusercontent.com/common-voice/common-voice/b5b5967a2acfd6c7d206f24b635af395c6e6ff1e/server/data/sv-SE/sentence-collector.txt"
+sha256 = "39afb0050ba1e6c274f705b0e54e19eeda282aeea8baf5f5369eafab56ed5fce"
+language = "swe"
+
+[[source.file]]
+path = "common-voice/ca.txt"
+url = "https://raw.githubusercontent.com/common-voice/common-voice/b5b5967a2acfd6c7d206f24b635af395c6e6ff1e/server/data/ca/sentence-collector.txt"
+sha256 = "22c0bdd9b6419bcce12bb9a47bedad5871f43206b22a347334aabc0a58c41e4c"
+language = "cat"
+
+[[source.file]]
+path = "common-voice/ro.txt"
+url = "https://raw.githubusercontent.com/common-voice/common-voice/b5b5967a2acfd6c7d206f24b635af395c6e6ff1e/server/data/ro/sentence-collector.txt"
+sha256 = "bcdf60bde5dc7159b0ce3dc35802240f4d3a8e1a046b24605dd82184109b96d2"
+language = "ron"
+
+[[source.file]]
+path = "common-voice/cs.txt"
+url = "https://raw.githubusercontent.com/common-voice/common-voice/b5b5967a2acfd6c7d206f24b635af395c6e6ff1e/server/data/cs/sentence-collector.txt"
+sha256 = "67bbf84823641f367082ab46dcafabf8e548f6fe20f50ab32dc2202c593a0b99"
+language = "ces"
+
+[[source.file]]
+path = "common-voice/hu.txt"
+url = "https://raw.githubusercontent.com/common-voice/common-voice/b5b5967a2acfd6c7d206f24b635af395c6e6ff1e/server/data/hu/sentence-collector.txt"
+sha256 = "511f328f4ee0306242e6304928555e284a2758177c7522d70b2c87df69a52132"
+language = "hun"
+
+[[source.file]]
+path = "common-voice/tr.txt"
+url = "https://raw.githubusercontent.com/common-voice/common-voice/b5b5967a2acfd6c7d206f24b635af395c6e6ff1e/server/data/tr/sentence-collector.txt"
+sha256 = "28e2d0955f640d001dd90c6205c1e55cde18528a2bed45cc99389bc0d4058ece"
+language = "tur"
+
+[[source.file]]
+path = "common-voice/id.txt"
+url = "https://raw.githubusercontent.com/common-voice/common-voice/b5b5967a2acfd6c7d206f24b635af395c6e6ff1e/server/data/id/sentence-collector.txt"
+sha256 = "3f00422ef72b7e5cd32ed659f41e6919de27b33690b82a6fc455e268bd91b491"
+language = "ind"
+
+[[source.file]]
+path = "common-voice/ru.txt"
+url = "https://raw.githubusercontent.com/common-voice/common-voice/b5b5967a2acfd6c7d206f24b635af395c6e6ff1e/server/data/ru/sentence-collector.txt"
+sha256 = "e0869a008310c452f63fd02e4d52f8abc58df2de73e558c486719161e3ad1b87"
+language = "rus"
+
+[[source.file]]
+path = "common-voice/sk.txt"
+url = "https://raw.githubusercontent.com/common-voice/common-voice/b5b5967a2acfd6c7d206f24b635af395c6e6ff1e/server/data/sk/sentence-collector.txt"
+sha256 = "84309824e510a97f7cae163a30a447fb25895bbddbecbc0936fdb4aee3a71198"
+language = "slk"
+
+[[source.file]]
+path = "common-voice/sl.txt"
+url = "https://raw.githubusercontent.com/common-voice/common-voice/b5b5967a2acfd6c7d206f24b635af395c6e6ff1e/server/data/sl/sentence-collector.txt"
+sha256 = "14ac924dad154a79c507d23ac015c9e8f9e5317cbc68acb0f59db685911632f1"
+language = "slv"
+
+[[source.file]]
+path = "common-voice/lt.txt"
+url = "https://raw.githubusercontent.com/common-voice/common-voice/b5b5967a2acfd6c7d206f24b635af395c6e6ff1e/server/data/lt/sentence-collector.txt"
+sha256 = "127551e710664a172fe87f87d6f8f067df7b00ea75075aef42be7239e8ac09b7"
+language = "lit"
+
+[[source.file]]
+path = "common-voice/lv.txt"
+url = "https://raw.githubusercontent.com/common-voice/common-voice/b5b5967a2acfd6c7d206f24b635af395c6e6ff1e/server/data/lv/sentence-collector.txt"
+sha256 = "4de846558fbdfa88296a353aee7570ca92db2e037918290c7c18124146344886"
+language = "lav"
+
+[[source.file]]
+path = "common-voice/gl.txt"
+url = "https://raw.githubusercontent.com/common-voice/common-voice/b5b5967a2acfd6c7d206f24b635af395c6e6ff1e/server/data/gl/sentence-collector.txt"
+sha256 = "743e2fc04779644833046ced02eb65bd0014d818e53432335a68187729bd28d7"
+language = "glg"
+
+[[source.file]]
+path = "common-voice/eu.txt"
+url = "https://raw.githubusercontent.com/common-voice/common-voice/b5b5967a2acfd6c7d206f24b635af395c6e6ff1e/server/data/eu/sentence-collector.txt"
+sha256 = "9b8c741b823ed53792b933dffde9b520e076e4b220b96b5d0e7996c4817b1bc1"
+language = "eus"
+
+[[source.file]]
+path = "common-voice/is.txt"
+url = "https://raw.githubusercontent.com/common-voice/common-voice/b5b5967a2acfd6c7d206f24b635af395c6e6ff1e/server/data/is/sentence-collector.txt"
+sha256 = "3ffd734a872df1ff25464dc6c5043d181d17cf30b11666cac461982c9447c1ec"
+language = "isl"
+
+[[source.file]]
+path = "common-voice/af.txt"
+url = "https://raw.githubusercontent.com/common-voice/common-voice/b5b5967a2acfd6c7d206f24b635af395c6e6ff1e/server/data/af/sentence-collector.txt"
+sha256 = "804879dddab9356a52297e294c70295ad02ce8bdd35c610d3edb25213ec410d0"
+language = "afr"
+
+[[source.file]]
+path = "common-voice/uk.txt"
+url = "https://raw.githubusercontent.com/common-voice/common-voice/b5b5967a2acfd6c7d206f24b635af395c6e6ff1e/server/data/uk/sentence-collector.txt"
+sha256 = "e6d989c5fbe5ae1998c8c7058e3ecb9c9f8d9fa0213a14d7454895f5476a7c44"
+language = "ukr"
+
+[[source.file]]
+path = "common-voice/bg.txt"
+url = "https://raw.githubusercontent.com/common-voice/common-voice/b5b5967a2acfd6c7d206f24b635af395c6e6ff1e/server/data/bg/sentence-collector.txt"
+sha256 = "92ce9c7d27bd92a5fff9d713459c5b8e6f0501c2a2b4932bcd480f6ccc619373"
+language = "bul"
+
+[[source.file]]
+path = "common-voice/lb.txt"
+url = "https://raw.githubusercontent.com/common-voice/common-voice/b5b5967a2acfd6c7d206f24b635af395c6e6ff1e/server/data/lb/sentence-collector.txt"
+sha256 = "b61cca08090b0a9507060129c59959607b4d867248ff4c7f2e587d884af619e5"
+language = "ltz"
+
+[[source.file]]
+path = "common-voice/fy-NL.txt"
+url = "https://raw.githubusercontent.com/common-voice/common-voice/b5b5967a2acfd6c7d206f24b635af395c6e6ff1e/server/data/fy-NL/sentence-collector.txt"
+sha256 = "8e950ce3670341636f757852a4425cb7b264889e6cf91865f065323062a9b891"
+language = "fry"
+
+[[source.file]]
+path = "common-voice/cy.txt"
+url = "https://raw.githubusercontent.com/common-voice/common-voice/b5b5967a2acfd6c7d206f24b635af395c6e6ff1e/server/data/cy/sentence-collector.txt"
+sha256 = "1b6443b251e96f7c6febb32cd487c40b9b72995d08c7e87e7805e61fd2d57f0e"
+language = "cym"
+
+[[source.file]]
+path = "common-voice/ga-IE.txt"
+url = "https://raw.githubusercontent.com/common-voice/common-voice/b5b5967a2acfd6c7d206f24b635af395c6e6ff1e/server/data/ga-IE/sentence-collector.txt"
+sha256 = "c59b2bd628b009fd7b6cd1d3a67aeaaf12b44c0c36116cf20a0320f5beaff74a"
+language = "gle"
+
+[[source.file]]
+path = "common-voice/eo.txt"
+url = "https://raw.githubusercontent.com/common-voice/common-voice/b5b5967a2acfd6c7d206f24b635af395c6e6ff1e/server/data/eo/sentence-collector.txt"
+sha256 = "ca7bb461cb2d88d7d64dcf2acc666429566fbaa75b56645315150660957689bb"
+language = "epo"
+
+[[source.file]]
+path = "common-voice/sq.txt"
+url = "https://raw.githubusercontent.com/common-voice/common-voice/b5b5967a2acfd6c7d206f24b635af395c6e6ff1e/server/data/sq/sentence-collector.txt"
+sha256 = "ece93c101464a7b0621eda90a2f8b2ef602d9c5e426d67390b712815d83517ca"
+language = "sqi"
+
+[[source.file]]
+path = "common-voice/hr.txt"
+url = "https://raw.githubusercontent.com/common-voice/common-voice/b5b5967a2acfd6c7d206f24b635af395c6e6ff1e/server/data/hr/sentence-collector.txt"
+sha256 = "5d5e5294e5a42c683b95eafe3d9c61d985a530f6f361a0e53b5392c0b8fb673d"
+language = "hrv"
+
+[[source]]
+name = "fineweb-2"
+description = "FineWeb-2 web documents, the test shard of each language, paragraphs of documents whose GlotLID score is 0.9 or more"
+licence = "ODC-By 1.0, and Common Crawl's terms of use"
+licence_url = "https://huggingface.co/datasets/HuggingFaceFW/fineweb-2"
+role = "train"
+reader = "parquet"
+
+[[source.file]]
+path = "fineweb-2/dan.parquet"
+url = "https://huggingface.co/datasets/HuggingFaceFW/fineweb-2/resolve/af9c13333eb981300149d5ca60a8e9d659b276b9/data/dan_Latn/test/000_00000.parquet"
+sha256 = "808a5126898c11f5da89bfb35f66dbee67d69544fe5a7d4f9903370d7af5259d"
+language = "dan"
+options = { text = "text", group = "id", score = "language_score", minimum_score = "0.9", paragraphs = "yes", rows = "20000" }
+
+[[source.file]]
+path = "fineweb-2/deu.parquet"
+url = "https://huggingface.co/datasets/HuggingFaceFW/fineweb-2/resolve/af9c13333eb981300149d5ca60a8e9d659b276b9/data/deu_Latn/test/000_00000.parquet"
+sha256 = "f370564f527a10cf125f267d8f10175d6a6366390480620e90a469bbf80a2a46"
+language = "deu"
+options = { text = "text", group = "id", score = "language_score", minimum_score = "0.9", paragraphs = "yes", rows = "20000" }
+
+[[source.file]]
+path = "fineweb-2/ell.parquet"
+url = "https://huggingface.co/datasets/HuggingFaceFW/fineweb-2/resolve/af9c13333eb981300149d5ca60a8e9d659b276b9/data/ell_Grek/test/000_00000.parquet"
+sha256 = "539c94b15d95fdf96bfaacbe3b49ff532a0b66b92ae2dcae654d0de28eb9b196"
+language = "ell"
+options = { text = "text", group = "id", score = "language_score", minimum_score = "0.9", paragraphs = "yes", rows = "20000" }
+
+[[source.file]]
+path = "fineweb-2/spa.parquet"
+url = "https://huggingface.co/datasets/HuggingFaceFW/fineweb-2/resolve/af9c13333eb981300149d5ca60a8e9d659b276b9/data/spa_Latn/test/000_00000.parquet"
+sha256 = "c191b0aee83970d38a37a940e34ff28c5f964796ec7c33929dda50da8ebde98f"
+language = "spa"
+options = { text = "text", group = "id", score = "language_score", minimum_score = "0.9", paragraphs = "yes", rows = "20000" }
+
+[[source.file]]
+path = "fineweb-2/fin.parquet"
+url = "https://huggingface.co/datasets/HuggingFaceFW/fineweb-2/resolve/af9c13333eb981300149d5ca60a8e9d659b276b9/data/fin_Latn/test/000_00000.parquet"
+sha256 = "b5210275d6c73934427d9d6685ebb473f61c5c697c28465f4443e13fbc561fde"
+language = "fin"
+options = { text = "text", group = "id", score = "language_score", minimum_score = "0.9", paragraphs = "yes", rows = "20000" }
+
+[[source.file]]
+path = "fineweb-2/fra.parquet"
+url = "https://huggingface.co/datasets/HuggingFaceFW/fineweb-2/resolve/af9c13333eb981300149d5ca60a8e9d659b276b9/data/fra_Latn/test/000_00000.parquet"
+sha256 = "11092a613abd05127de63c3d8f859811b656138dbc007c259fc5dd275e626daa"
+language = "fra"
+options = { text = "text", group = "id", score = "language_score", minimum_score = "0.9", paragraphs = "yes", rows = "20000" }
+
+[[source.file]]
+path = "fineweb-2/ita.parquet"
+url = "https://huggingface.co/datasets/HuggingFaceFW/fineweb-2/resolve/af9c13333eb981300149d5ca60a8e9d659b276b9/data/ita_Latn/test/000_00000.parquet"
+sha256 = "2daa4433781837cb71c9d2caa23ac89c0f6c2228fe4366ad54df3002b7e40c42"
+language = "ita"
+options = { text = "text", group = "id", score = "language_score", minimum_score = "0.9", paragraphs = "yes", rows = "20000" }
+
+[[source.file]]
+path = "fineweb-2/nob.parquet"
+url = "https://huggingface.co/datasets/HuggingFaceFW/fineweb-2/resolve/af9c13333eb981300149d5ca60a8e9d659b276b9/data/nob_Latn/test/000_00000.parquet"
+sha256 = "93f7b641ec01d318c1b1e84f3c299d542e93e35ec6f1b56e6198261fdd421a1a"
+language = "nob"
+options = { text = "text", group = "id", score = "language_score", minimum_score = "0.9", paragraphs = "yes", rows = "20000" }
+
+[[source.file]]
+path = "fineweb-2/nno.parquet"
+url = "https://huggingface.co/datasets/HuggingFaceFW/fineweb-2/resolve/af9c13333eb981300149d5ca60a8e9d659b276b9/data/nno_Latn/test/000_00000.parquet"
+sha256 = "c2624e31ae0b6dbee239e69da796a23748d2685fb1281030d9402ab927363d0e"
+language = "nno"
+options = { text = "text", group = "id", score = "language_score", minimum_score = "0.9", paragraphs = "yes", rows = "20000" }
+
+[[source.file]]
+path = "fineweb-2/nld.parquet"
+url = "https://huggingface.co/datasets/HuggingFaceFW/fineweb-2/resolve/af9c13333eb981300149d5ca60a8e9d659b276b9/data/nld_Latn/test/000_00000.parquet"
+sha256 = "a41f864de27c6e716f3f47334273899bcb21829d01369f9e3eb36fa9f7857fcf"
+language = "nld"
+options = { text = "text", group = "id", score = "language_score", minimum_score = "0.9", paragraphs = "yes", rows = "20000" }
+
+[[source.file]]
+path = "fineweb-2/pol.parquet"
+url = "https://huggingface.co/datasets/HuggingFaceFW/fineweb-2/resolve/af9c13333eb981300149d5ca60a8e9d659b276b9/data/pol_Latn/test/000_00000.parquet"
+sha256 = "70579d75902b50faa3a3fc6127357f1436719fcb71252b7c5b71a3c37b2d40da"
+language = "pol"
+options = { text = "text", group = "id", score = "language_score", minimum_score = "0.9", paragraphs = "yes", rows = "20000" }
+
+[[source.file]]
+path = "fineweb-2/por.parquet"
+url = "https://huggingface.co/datasets/HuggingFaceFW/fineweb-2/resolve/af9c13333eb981300149d5ca60a8e9d659b276b9/data/por_Latn/test/000_00000.parquet"
+sha256 = "04d0acdf0507c749951a8a7ee7b416ba845e32dd05de4f98371434aaf770846e"
+language = "por"
+options = { text = "text", group = "id", score = "language_score", minimum_score = "0.9", paragraphs = "yes", rows = "20000" }
+
+[[source.file]]
+path = "fineweb-2/swe.parquet"
+url = "https://huggingface.co/datasets/HuggingFaceFW/fineweb-2/resolve/af9c13333eb981300149d5ca60a8e9d659b276b9/data/swe_Latn/test/000_00000.parquet"
+sha256 = "0dc77ec389de8daae9b3f5e5e0bfd1fa0fdb27b2c6e7b56753ca0a446f73d289"
+language = "swe"
+options = { text = "text", group = "id", score = "language_score", minimum_score = "0.9", paragraphs = "yes", rows = "20000" }
+
+[[source.file]]
+path = "fineweb-2/isl.parquet"
+url = "https://huggingface.co/datasets/HuggingFaceFW/fineweb-2/resolve/af9c13333eb981300149d5ca60a8e9d659b276b9/data/isl_Latn/test/000_00000.parquet"
+sha256 = "0c6a756545bd9819004638ad0e02a4588a06f6428447e7b154f96d053d61d230"
+language = "isl"
+options = { text = "text", group = "id", score = "language_score", minimum_score = "0.9", paragraphs = "yes", rows = "20000" }
+
+[[source.file]]
+path = "fineweb-2/fao.parquet"
+url = "https://huggingface.co/datasets/HuggingFaceFW/fineweb-2/resolve/af9c13333eb981300149d5ca60a8e9d659b276b9/data/fao_Latn/test/000_00000.parquet"
+sha256 = "16ab4dca9b97facf2fba92d00584fedb4b30fde8eaa19ee79c2ef63a0a5b73d0"
+language = "fao"
+options = { text = "text", group = "id", score = "language_score", minimum_score = "0.9", paragraphs = "yes", rows = "20000" }
+
+[[source.file]]
+path = "fineweb-2/ltz.parquet"
+url = "https://huggingface.co/datasets/HuggingFaceFW/fineweb-2/resolve/af9c13333eb981300149d5ca60a8e9d659b276b9/data/ltz_Latn/test/000_00000.parquet"
+sha256 = "ec7b91838d2e7cda1d185a550bb255fe0f9c404f6a07e447b13c1bdf015648a3"
+language = "ltz"
+options = { text = "text", group = "id", score = "language_score", minimum_score = "0.9", paragraphs = "yes", rows = "20000" }
+
+[[source.file]]
+path = "fineweb-2/afr.parquet"
+url = "https://huggingface.co/datasets/HuggingFaceFW/fineweb-2/resolve/af9c13333eb981300149d5ca60a8e9d659b276b9/data/afr_Latn/test/000_00000.parquet"
+sha256 = "95937767aadf4f677bb833a471a6fb928f025f0b781c55a1e2a2d6060754540b"
+language = "afr"
+options = { text = "text", group = "id", score = "language_score", minimum_score = "0.9", paragraphs = "yes", rows = "20000" }
+
+[[source.file]]
+path = "fineweb-2/cat.parquet"
+url = "https://huggingface.co/datasets/HuggingFaceFW/fineweb-2/resolve/af9c13333eb981300149d5ca60a8e9d659b276b9/data/cat_Latn/test/000_00000.parquet"
+sha256 = "e55373002e97a720536f7837913bca3e9bbb5a14bca88876e0da693029442743"
+language = "cat"
+options = { text = "text", group = "id", score = "language_score", minimum_score = "0.9", paragraphs = "yes", rows = "20000" }
+
+[[source.file]]
+path = "fineweb-2/glg.parquet"
+url = "https://huggingface.co/datasets/HuggingFaceFW/fineweb-2/resolve/af9c13333eb981300149d5ca60a8e9d659b276b9/data/glg_Latn/test/000_00000.parquet"
+sha256 = "dff72dd0ddf056ea141dbe2998ec8140c5a5cf1f43f42d84c37091a5fd964597"
+language = "glg"
+options = { text = "text", group = "id", score = "language_score", minimum_score = "0.9", paragraphs = "yes", rows = "20000" }
+
+[[source]]
+name = "c4"
+description = "C4 English web documents, the first validation shard, paragraphs: the English web text FineWeb-2 lacks"
+licence = "ODC-By 1.0, and Common Crawl's terms of use"
+licence_url = "https://huggingface.co/datasets/allenai/c4"
+role = "train"
+reader = "jsonl"
+
+[[source.file]]
+path = "c4/en-validation-00000.json.gz"
+url = "https://huggingface.co/datasets/allenai/c4/resolve/1588ec454efa1a09f29cd18ddd04fe05fc8653a2/en/c4-validation.00000-of-00008.json.gz"
+sha256 = "1f25b6af12da84115301d4ee93ea5246c8fea5bb4a2008472794d95b917cc97f"
+language = "eng"
+options = { text = "text", paragraphs = "yes", rows = "20000" }
+
+[[source]]
+name = "npk"
+description = "NTB news in Bokmål and its Nynorsk translation by Nynorsk pressekontor, 2011 to 2022, as NbAiLab/nbnn_language_detection splits it"
+licence = "CC0 (Språkbanken), Apache-2.0 (NbAiLab's copy)"
+licence_url = "https://www.nb.no/sprakbanken/ressurskatalog/oai-nb-no-sbr-80/"
+role = "train"
+reader = "jsonl"
+
+[[source.file]]
+path = "npk/train.jsonl"
+url = "https://huggingface.co/datasets/NbAiLab/nbnn_language_detection/resolve/9520e7ca03a2a4c58f92b5438efb1db1e9527468/train.jsonl"
+sha256 = "80986133a14384cb9cefae1afc9853a62b6a9bbe9c455ed458682238e11f333c"
+split = "train"
+options = { text = "text", language = "language" }
+
+[[source.file]]
+path = "npk/dev.jsonl"
+url = "https://huggingface.co/datasets/NbAiLab/nbnn_language_detection/resolve/9520e7ca03a2a4c58f92b5438efb1db1e9527468/dev.jsonl"
+sha256 = "aa6cde54558b47f1d13ddc2d98111c0e320b319272bf9e6539727673196e1eeb"
+split = "dev"
+options = { text = "text", language = "language" }
+
+[[source.file]]
+path = "npk/test.jsonl"
+url = "https://huggingface.co/datasets/NbAiLab/nbnn_language_detection/resolve/9520e7ca03a2a4c58f92b5438efb1db1e9527468/test.jsonl"
+sha256 = "a1d0c4a3174597486750ae7da790a78821b70f4041ee65acf9a373c049693a5c"
+split = "test"
+options = { text = "text", language = "language" }
+
+[[source]]
+name = "ntrex"
+description = "NTREX-128: the WMT news test of 2019 translated into 128 languages, 1,997 sentences each"
+licence = "CC BY-SA 4.0"
+licence_url = "https://github.com/MicrosoftTranslator/NTREX/blob/468c6b69c7f6a75d31d4743d9daba2af566cc18d/LICENSE.md"
+role = "evaluate"
+reader = "lines"
+
+[[source.file]]
+path = "ntrex/dan.txt"
+url = "https://raw.githubusercontent.com/MicrosoftTranslator/NTREX/468c6b69c7f6a75d31d4743d9daba2af566cc18d/NTREX-128/newstest2019-ref.dan.txt"
+sha256 = "8a246a224aa15334f6bc4c3ff3a147b94924cec5fbfeb5712ddf269489a85291"
+language = "dan"
+
+[[source.file]]
+path = "ntrex/deu.txt"
+url = "https://raw.githubusercontent.com/MicrosoftTranslator/NTREX/468c6b69c7f6a75d31d4743d9daba2af566cc18d/NTREX-128/newstest2019-ref.deu.txt"
+sha256 = "259d7406a07b63e6b5b9c4a22fb76b85e2578a3fa0a4e541a50f4f7348e5c1b2"
+language = "deu"
+
+[[source.file]]
+path = "ntrex/ell.txt"
+url = "https://raw.githubusercontent.com/MicrosoftTranslator/NTREX/468c6b69c7f6a75d31d4743d9daba2af566cc18d/NTREX-128/newstest2019-ref.ell.txt"
+sha256 = "cd9c8eda1b54f4b504b33769db7e56e26ba9ae768a64e13e0eef02a9ee9867fc"
+language = "ell"
+
+[[source.file]]
+path = "ntrex/eng-GB.txt"
+url = "https://raw.githubusercontent.com/MicrosoftTranslator/NTREX/468c6b69c7f6a75d31d4743d9daba2af566cc18d/NTREX-128/newstest2019-ref.eng-GB.txt"
+sha256 = "26f9045f7f1901a50cf6da74d767739020e93c2117b448e659b1bcf6e3945f6a"
+language = "eng"
+
+[[source.file]]
+path = "ntrex/spa.txt"
+url = "https://raw.githubusercontent.com/MicrosoftTranslator/NTREX/468c6b69c7f6a75d31d4743d9daba2af566cc18d/NTREX-128/newstest2019-ref.spa.txt"
+sha256 = "1f3f0d2df95dbe000e46af9b281e5df84c5191c65f7d366cc41476fb336e5d0f"
+language = "spa"
+
+[[source.file]]
+path = "ntrex/fin.txt"
+url = "https://raw.githubusercontent.com/MicrosoftTranslator/NTREX/468c6b69c7f6a75d31d4743d9daba2af566cc18d/NTREX-128/newstest2019-ref.fin.txt"
+sha256 = "81582e84f53af18841fa9e36c22e9b47178aab5014ee063aa755594674e05195"
+language = "fin"
+
+[[source.file]]
+path = "ntrex/fra.txt"
+url = "https://raw.githubusercontent.com/MicrosoftTranslator/NTREX/468c6b69c7f6a75d31d4743d9daba2af566cc18d/NTREX-128/newstest2019-ref.fra.txt"
+sha256 = "1dd80d337f6a75c6ed579a95f09ca9b85d87d6e488d0a428c5f89cca99553136"
+language = "fra"
+
+[[source.file]]
+path = "ntrex/ita.txt"
+url = "https://raw.githubusercontent.com/MicrosoftTranslator/NTREX/468c6b69c7f6a75d31d4743d9daba2af566cc18d/NTREX-128/newstest2019-ref.ita.txt"
+sha256 = "e568982e6249a11a7ada13d5b00fe65ca722479e0399a7a761a905f340dd04d2"
+language = "ita"
+
+[[source.file]]
+path = "ntrex/nob.txt"
+url = "https://raw.githubusercontent.com/MicrosoftTranslator/NTREX/468c6b69c7f6a75d31d4743d9daba2af566cc18d/NTREX-128/newstest2019-ref.nob.txt"
+sha256 = "985a0d415478ddadca90a7d40416b907c7789bddbc9c16074702ddd03c59a498"
+language = "nob"
+
+[[source.file]]
+path = "ntrex/nno.txt"
+url = "https://raw.githubusercontent.com/MicrosoftTranslator/NTREX/468c6b69c7f6a75d31d4743d9daba2af566cc18d/NTREX-128/newstest2019-ref.nno.txt"
+sha256 = "95fdba5b43b5ea0e0359a8ab5851c346930b3b208c7a20add6a92bc8585cb2e3"
+language = "nno"
+
+[[source.file]]
+path = "ntrex/nld.txt"
+url = "https://raw.githubusercontent.com/MicrosoftTranslator/NTREX/468c6b69c7f6a75d31d4743d9daba2af566cc18d/NTREX-128/newstest2019-ref.nld.txt"
+sha256 = "dce60b592d410932cb369301d0506f1b3d0ae4f7bedf0369a3cdf870f462b4a5"
+language = "nld"
+
+[[source.file]]
+path = "ntrex/pol.txt"
+url = "https://raw.githubusercontent.com/MicrosoftTranslator/NTREX/468c6b69c7f6a75d31d4743d9daba2af566cc18d/NTREX-128/newstest2019-ref.pol.txt"
+sha256 = "95fb2e4b00a41847015eebda8821d52eadb60479507e179e575e3c706e353b77"
+language = "pol"
+
+[[source.file]]
+path = "ntrex/por.txt"
+url = "https://raw.githubusercontent.com/MicrosoftTranslator/NTREX/468c6b69c7f6a75d31d4743d9daba2af566cc18d/NTREX-128/newstest2019-ref.por.txt"
+sha256 = "ad2b8c2d91be6a17f9c0df0dd25e358b8de6168212b4bbc9718ea41c4df9ecd8"
+language = "por"
+
+[[source.file]]
+path = "ntrex/swe.txt"
+url = "https://raw.githubusercontent.com/MicrosoftTranslator/NTREX/468c6b69c7f6a75d31d4743d9daba2af566cc18d/NTREX-128/newstest2019-ref.swe.txt"
+sha256 = "a82ce7ec2097a34ca41a8e72f51d97b68f71b8facdf3467a0c5d950f350113b3"
+language = "swe"
+
+[[source.file]]
+path = "ntrex/cat.txt"
+url = "https://raw.githubusercontent.com/MicrosoftTranslator/NTREX/468c6b69c7f6a75d31d4743d9daba2af566cc18d/NTREX-128/newstest2019-ref.cat.txt"
+sha256 = "2c3e98b384e4c5d314eac8c600414808fb5fa89531521185e5311ab3490de81f"
+language = "cat"
+
+[[source.file]]
+path = "ntrex/ron.txt"
+url = "https://raw.githubusercontent.com/MicrosoftTranslator/NTREX/468c6b69c7f6a75d31d4743d9daba2af566cc18d/NTREX-128/newstest2019-ref.ron.txt"
+sha256 = "ad8f396735ffe78f7cbfce1df7782fe587c395ed30b1eee92a16109d62d4648c"
+language = "ron"
+
+[[source.file]]
+path = "ntrex/ces.txt"
+url = "https://raw.githubusercontent.com/MicrosoftTranslator/NTREX/468c6b69c7f6a75d31d4743d9daba2af566cc18d/NTREX-128/newstest2019-ref.ces.txt"
+sha256 = "2195d2ebf7e6ea69246681765cb1e274d9b4ba038d55ebd057d93eb60a8c5a93"
+language = "ces"
+
+[[source.file]]
+path = "ntrex/hrv.txt"
+url = "https://raw.githubusercontent.com/MicrosoftTranslator/NTREX/468c6b69c7f6a75d31d4743d9daba2af566cc18d/NTREX-128/newstest2019-ref.hrv.txt"
+sha256 = "bbaf7aaceb6216738af2fb2dbfbdcfe8b14f1cfade653c85aa9872b0abc13b0b"
+language = "hrv"
+
+[[source.file]]
+path = "ntrex/hun.txt"
+url = "https://raw.githubusercontent.com/MicrosoftTranslator/NTREX/468c6b69c7f6a75d31d4743d9daba2af566cc18d/NTREX-128/newstest2019-ref.hun.txt"
+sha256 = "c27a8a3689048c97505686eccd25a9a24391a5cba23418b43578637fd4e51e90"
+language = "hun"
+
+[[source.file]]
+path = "ntrex/tur.txt"
+url = "https://raw.githubusercontent.com/MicrosoftTranslator/NTREX/468c6b69c7f6a75d31d4743d9daba2af566cc18d/NTREX-128/newstest2019-ref.tur.txt"
+sha256 = "bd0c3978cb7d283ee5f8834d90a32fe2ffd0c71e4b133c677cff259d07a70ea9"
+language = "tur"
+
+[[source.file]]
+path = "ntrex/ind.txt"
+url = "https://raw.githubusercontent.com/MicrosoftTranslator/NTREX/468c6b69c7f6a75d31d4743d9daba2af566cc18d/NTREX-128/newstest2019-ref.ind.txt"
+sha256 = "a28ea049cc73a7042bbea75abd6ed02a24362d3cf8d1a1cc519a7efd8bf5ceb5"
+language = "ind"
+
+[[source.file]]
+path = "ntrex/rus.txt"
+url = "https://raw.githubusercontent.com/MicrosoftTranslator/NTREX/468c6b69c7f6a75d31d4743d9daba2af566cc18d/NTREX-128/newstest2019-ref.rus.txt"
+sha256 = "a7e3601298b0368659a5c006c52809cf6792e02eb94bde9b9693333278d85732"
+language = "rus"
+
+[[source.file]]
+path = "ntrex/slk.txt"
+url = "https://raw.githubusercontent.com/MicrosoftTranslator/NTREX/468c6b69c7f6a75d31d4743d9daba2af566cc18d/NTREX-128/newstest2019-ref.slk.txt"
+sha256 = "da45d3376bd5fa280fcf23c12c095d4a497b97f64e1a186cb4411a1cd9391897"
+language = "slk"
+
+[[source.file]]
+path = "ntrex/slv.txt"
+url = "https://raw.githubusercontent.com/MicrosoftTranslator/NTREX/468c6b69c7f6a75d31d4743d9daba2af566cc18d/NTREX-128/newstest2019-ref.slv.txt"
+sha256 = "8bb020b26a06141f3f9bb7c34fc61712570f2defb349f5715b50fbea2afdca5e"
+language = "slv"
+
+[[source.file]]
+path = "ntrex/est.txt"
+url = "https://raw.githubusercontent.com/MicrosoftTranslator/NTREX/468c6b69c7f6a75d31d4743d9daba2af566cc18d/NTREX-128/newstest2019-ref.est.txt"
+sha256 = "7589bf88d41cb692fd2903e39f4a7c858cf61c8718238e2b02b5d6948d3ad879"
+language = "est"
+
+[[source.file]]
+path = "ntrex/lit.txt"
+url = "https://raw.githubusercontent.com/MicrosoftTranslator/NTREX/468c6b69c7f6a75d31d4743d9daba2af566cc18d/NTREX-128/newstest2019-ref.lit.txt"
+sha256 = "2df8551ec5accadddd86c51e371f82339cbd93c46129c23c838b65c60fd62c20"
+language = "lit"
+
+[[source.file]]
+path = "ntrex/lav.txt"
+url = "https://raw.githubusercontent.com/MicrosoftTranslator/NTREX/468c6b69c7f6a75d31d4743d9daba2af566cc18d/NTREX-128/newstest2019-ref.lav.txt"
+sha256 = "52419b6aaa29c2aeb5993aefba3a2bc040b5c9766e025aff14bb9c9331c056cb"
+language = "lav"
+
+[[source.file]]
+path = "ntrex/glg.txt"
+url = "https://raw.githubusercontent.com/MicrosoftTranslator/NTREX/468c6b69c7f6a75d31d4743d9daba2af566cc18d/NTREX-128/newstest2019-ref.glg.txt"
+sha256 = "6865106cf7073f74b8094c08009afbc06ade4a967b3d939626c0a6b288e39162"
+language = "glg"
+
+[[source.file]]
+path = "ntrex/eus.txt"
+url = "https://raw.githubusercontent.com/MicrosoftTranslator/NTREX/468c6b69c7f6a75d31d4743d9daba2af566cc18d/NTREX-128/newstest2019-ref.eus.txt"
+sha256 = "292113bfa7560273e3c5bdf3b615899edcfb318d686999f1f0e36ef16bf47c29"
+language = "eus"
+
+[[source.file]]
+path = "ntrex/isl.txt"
+url = "https://raw.githubusercontent.com/MicrosoftTranslator/NTREX/468c6b69c7f6a75d31d4743d9daba2af566cc18d/NTREX-128/newstest2019-ref.isl.txt"
+sha256 = "283548a5bb537d14f13b4ddb3e1e5ba746f81c967f7cba0c1a35798a04688626"
+language = "isl"
+
+[[source.file]]
+path = "ntrex/afr.txt"
+url = "https://raw.githubusercontent.com/MicrosoftTranslator/NTREX/468c6b69c7f6a75d31d4743d9daba2af566cc18d/NTREX-128/newstest2019-ref.afr.txt"
+sha256 = "f33cbe111c393699208c504348e3206a5aeb0d2d01cae733e90407a71adb6fc2"
+language = "afr"
+
+[[source.file]]
+path = "ntrex/fao.txt"
+url = "https://raw.githubusercontent.com/MicrosoftTranslator/NTREX/468c6b69c7f6a75d31d4743d9daba2af566cc18d/NTREX-128/newstest2019-ref.fao.txt"
+sha256 = "996755d34cf2781dc75000df71568423d81923825326c9ae8bfbee4ad7bec8cb"
+language = "fao"
+
+[[source.file]]
+path = "ntrex/ltz.txt"
+url = "https://raw.githubusercontent.com/MicrosoftTranslator/NTREX/468c6b69c7f6a75d31d4743d9daba2af566cc18d/NTREX-128/newstest2019-ref.ltz.txt"
+sha256 = "4276766d953bee5ce463701097a52a47523e950e51cb32d680e1f2a50615ef1e"
+language = "ltz"
+
+[[source.file]]
+path = "ntrex/sqi.txt"
+url = "https://raw.githubusercontent.com/MicrosoftTranslator/NTREX/468c6b69c7f6a75d31d4743d9daba2af566cc18d/NTREX-128/newstest2019-ref.sqi.txt"
+sha256 = "f2db2832e602fbce679e07672eeb6593c724a22cde723a4443d42d13e2c9c698"
+language = "sqi"
+
+[[source.file]]
+path = "ntrex/ukr.txt"
+url = "https://raw.githubusercontent.com/MicrosoftTranslator/NTREX/468c6b69c7f6a75d31d4743d9daba2af566cc18d/NTREX-128/newstest2019-ref.ukr.txt"
+sha256 = "310112858e242ee930f53b2c00092b513dc7b4d2327ae6bb19e411a03c044db9"
+language = "ukr"
+
+[[source.file]]
+path = "ntrex/bul.txt"
+url = "https://raw.githubusercontent.com/MicrosoftTranslator/NTREX/468c6b69c7f6a75d31d4743d9daba2af566cc18d/NTREX-128/newstest2019-ref.bul.txt"
+sha256 = "9497942b166d7d98ad589b16ae9f8af26c093fcd100bcd59331a66f5dbf1b67a"
+language = "bul"
+
+[[source.file]]
+path = "ntrex/vie.txt"
+url = "https://raw.githubusercontent.com/MicrosoftTranslator/NTREX/468c6b69c7f6a75d31d4743d9daba2af566cc18d/NTREX-128/newstest2019-ref.vie.txt"
+sha256 = "dd5d16cf246da57f5ccb7490ae13b8df428e7cb53e17fa04552406d657abfe3c"
+language = "vie"
+
+[[source.file]]
+path = "ntrex/msa.txt"
+url = "https://raw.githubusercontent.com/MicrosoftTranslator/NTREX/468c6b69c7f6a75d31d4743d9daba2af566cc18d/NTREX-128/newstest2019-ref.msa.txt"
+sha256 = "fda495147854225508455ec1034eee35636ecfad960e32141aa0fdc9592f1d85"
+language = "msa"
+
+[[source.file]]
+path = "ntrex/mlt.txt"
+url = "https://raw.githubusercontent.com/MicrosoftTranslator/NTREX/468c6b69c7f6a75d31d4743d9daba2af566cc18d/NTREX-128/newstest2019-ref.mlt.txt"
+sha256 = "fa4bb19df210df09e8c1e35447a1fd7a8acefc878cabf2fa0a1c3c0098cba51e"
+language = "mlt"
+
+[[source.file]]
+path = "ntrex/bos.txt"
+url = "https://raw.githubusercontent.com/MicrosoftTranslator/NTREX/468c6b69c7f6a75d31d4743d9daba2af566cc18d/NTREX-128/newstest2019-ref.bos.txt"
+sha256 = "03b76c436694876fdd0675da423cda7c174db43de7558b7e55fef2359423bd20"
+language = "bos"
+
+[[source.file]]
+path = "ntrex/srp-Latn.txt"
+url = "https://raw.githubusercontent.com/MicrosoftTranslator/NTREX/468c6b69c7f6a75d31d4743d9daba2af566cc18d/NTREX-128/newstest2019-ref.srp-Latn.txt"
+sha256 = "068686958cd2656f5fd60c348a6a20246f3157099e099ff972866c0c1b5a0514"
+language = "srp"
+
+[[source.file]]
+path = "ntrex/cym.txt"
+url = "https://raw.githubusercontent.com/MicrosoftTranslator/NTREX/468c6b69c7f6a75d31d4743d9daba2af566cc18d/NTREX-128/newstest2019-ref.cym.txt"
+sha256 = "a97d7428c77a66981d6918f28f9f0331a84e0e7c4254bf529e2ae57b6232de68"
+language = "cym"
+
+[[source.file]]
+path = "ntrex/gle.txt"
+url = "https://raw.githubusercontent.com/MicrosoftTranslator/NTREX/468c6b69c7f6a75d31d4743d9daba2af566cc18d/NTREX-128/newstest2019-ref.gle.txt"
+sha256 = "dac7c26cc17eb59fefd78cd6150fe1ea9e16d7b401d2af0954823119e6ae21de"
+language = "gle"
+
+[[source]]
+name = "keycloak"
+description = "Keycloak's email messages at commit 779aa76f: subjects and bodies of account verification, password reset and other transactional emails"
+licence = "Apache-2.0"
+licence_url = "https://github.com/keycloak/keycloak/blob/779aa76f87210b4a1fbc30b42415066987f65cfe/LICENSE.txt"
+role = "evaluate"
+reader = "properties"
+
+[[source.file]]
+path = "keycloak/messages_en.properties"
+url = "https://raw.githubusercontent.com/keycloak/keycloak/779aa76f87210b4a1fbc30b42415066987f65cfe/themes/src/main/resources/theme/base/email/messages/messages_en.properties"
+sha256 = "54802affb906ee30462faeebf5311425b44dad27f0098ad6402648ee2e4a4d6e"
+language = "eng"
+
+[[source.file]]
+path = "keycloak/messages_da.properties"
+url = "https://raw.githubusercontent.com/keycloak/keycloak/779aa76f87210b4a1fbc30b42415066987f65cfe/themes/src/main/resources-community/theme/base/email/messages/messages_da.properties"
+sha256 = "1240130eeae8c2183e8518e30468d20a1183e15129bd9263cd2aac51973a0296"
+language = "dan"
+
+[[source.file]]
+path = "keycloak/messages_de.properties"
+url = "https://raw.githubusercontent.com/keycloak/keycloak/779aa76f87210b4a1fbc30b42415066987f65cfe/themes/src/main/resources-community/theme/base/email/messages/messages_de.properties"
+sha256 = "7caeb5fb22a8223ac57149cd682c5aa5b4a99753734ed4899e51d8d3e7d0353d"
+language = "deu"
+
+[[source.file]]
+path = "keycloak/messages_el.properties"
+url = "https://raw.githubusercontent.com/keycloak/keycloak/779aa76f87210b4a1fbc30b42415066987f65cfe/themes/src/main/resources-community/theme/base/email/messages/messages_el.properties"
+sha256 = "e6f4717270b2a5fbda71a0e0b520e8061de6ab7bf1b864f07647a45faa44d37b"
+language = "ell"
+
+[[source.file]]
+path = "keycloak/messages_es.properties"
+url = "https://raw.githubusercontent.com/keycloak/keycloak/779aa76f87210b4a1fbc30b42415066987f65cfe/themes/src/main/resources-community/theme/base/email/messages/messages_es.properties"
+sha256 = "acfee10bef5d3044ad2a99e2f746caf36458c3dd0001634c9a1b85cc71b957c7"
+language = "spa"
+
+[[source.file]]
+path = "keycloak/messages_fi.properties"
+url = "https://raw.githubusercontent.com/keycloak/keycloak/779aa76f87210b4a1fbc30b42415066987f65cfe/themes/src/main/resources-community/theme/base/email/messages/messages_fi.properties"
+sha256 = "521c70398ba7e7c6ec61c26341835f82ce52fde7399ae8c83b9f2b1da55e1bb5"
+language = "fin"
+
+[[source.file]]
+path = "keycloak/messages_fr.properties"
+url = "https://raw.githubusercontent.com/keycloak/keycloak/779aa76f87210b4a1fbc30b42415066987f65cfe/themes/src/main/resources-community/theme/base/email/messages/messages_fr.properties"
+sha256 = "5808600682a1870563f91ff2678dbe45ed1dafaf845cca8b19c124acd700f810"
+language = "fra"
+
+[[source.file]]
+path = "keycloak/messages_it.properties"
+url = "https://raw.githubusercontent.com/keycloak/keycloak/779aa76f87210b4a1fbc30b42415066987f65cfe/themes/src/main/resources-community/theme/base/email/messages/messages_it.properties"
+sha256 = "059d7b610e7767a4c0700e1fef252dc0616c5a74c0f24ff3da7203640fe115b6"
+language = "ita"
+
+[[source.file]]
+path = "keycloak/messages_no.properties"
+url = "https://raw.githubusercontent.com/keycloak/keycloak/779aa76f87210b4a1fbc30b42415066987f65cfe/themes/src/main/resources-community/theme/base/email/messages/messages_no.properties"
+sha256 = "aa47aa4d83ce4e45a32ee724b3cb16c37f541728648c7ddc0bf3017cc11d74a8"
+language = "nob"
+
+[[source.file]]
+path = "keycloak/messages_nl.properties"
+url = "https://raw.githubusercontent.com/keycloak/keycloak/779aa76f87210b4a1fbc30b42415066987f65cfe/themes/src/main/resources-community/theme/base/email/messages/messages_nl.properties"
+sha256 = "9c58a2747d2728eceb49c4409391b25e4dfd958ffba82ca1d3ec954f972bf3ef"
+language = "nld"
+
+[[source.file]]
+path = "keycloak/messages_pl.properties"
+url = "https://raw.githubusercontent.com/keycloak/keycloak/779aa76f87210b4a1fbc30b42415066987f65cfe/themes/src/main/resources-community/theme/base/email/messages/messages_pl.properties"
+sha256 = "663f2dea38c42ce82cba018db8ce191318acf105b9720b9fa1570d6b0d37e88b"
+language = "pol"
+
+[[source.file]]
+path = "keycloak/messages_pt.properties"
+url = "https://raw.githubusercontent.com/keycloak/keycloak/779aa76f87210b4a1fbc30b42415066987f65cfe/themes/src/main/resources-community/theme/base/email/messages/messages_pt.properties"
+sha256 = "66b1cdbbdfafc70d55f48e92926f9494e38f7e1dcdbbbc78a701e768bb5c9bf5"
+language = "por"
+
+[[source.file]]
+path = "keycloak/messages_sv.properties"
+url = "https://raw.githubusercontent.com/keycloak/keycloak/779aa76f87210b4a1fbc30b42415066987f65cfe/themes/src/main/resources-community/theme/base/email/messages/messages_sv.properties"
+sha256 = "0bea62d58143e19193047f6e550bb3c573e00db844888861ebc8eaaeae190cfe"
+language = "swe"
+
+[[source.file]]
+path = "keycloak/messages_ca.properties"
+url = "https://raw.githubusercontent.com/keycloak/keycloak/779aa76f87210b4a1fbc30b42415066987f65cfe/themes/src/main/resources-community/theme/base/email/messages/messages_ca.properties"
+sha256 = "3345eb49b3f345ed14ec60a6903a18f1a22b5b9f0dc51d8cc8989120c1512647"
+language = "cat"
+
+[[source.file]]
+path = "keycloak/messages_cs.properties"
+url = "https://raw.githubusercontent.com/keycloak/keycloak/779aa76f87210b4a1fbc30b42415066987f65cfe/themes/src/main/resources-community/theme/base/email/messages/messages_cs.properties"
+sha256 = "5b2d9d556c486459fed4310467fb2915a80b0258a2b7df281dc1c3fd2f11bf19"
+language = "ces"
+
+[[source.file]]
+path = "keycloak/messages_hr.properties"
+url = "https://raw.githubusercontent.com/keycloak/keycloak/779aa76f87210b4a1fbc30b42415066987f65cfe/themes/src/main/resources-community/theme/base/email/messages/messages_hr.properties"
+sha256 = "adf1fc5a3e2d171edef742651e5ada33a2582058baaa5a0aa4dace1cf151b7b1"
+language = "hrv"
+
+[[source.file]]
+path = "keycloak/messages_hu.properties"
+url = "https://raw.githubusercontent.com/keycloak/keycloak/779aa76f87210b4a1fbc30b42415066987f65cfe/themes/src/main/resources-community/theme/base/email/messages/messages_hu.properties"
+sha256 = "d384ce1b60e91d662e8200e7e0e9ce8bef877431ea97ee63025984bc99d31d89"
+language = "hun"
+
+[[source.file]]
+path = "keycloak/messages_id.properties"
+url = "https://raw.githubusercontent.com/keycloak/keycloak/779aa76f87210b4a1fbc30b42415066987f65cfe/themes/src/main/resources-community/theme/base/email/messages/messages_id.properties"
+sha256 = "12a82989dbcf0e7cda5dab6a10183c0b9bfedbf2a4b07c7901fac1cca039ebfc"
+language = "ind"
+
+[[source.file]]
+path = "keycloak/messages_lt.properties"
+url = "https://raw.githubusercontent.com/keycloak/keycloak/779aa76f87210b4a1fbc30b42415066987f65cfe/themes/src/main/resources-community/theme/base/email/messages/messages_lt.properties"
+sha256 = "e12fb57855927b37d1036437b91b71a8ce3bc69477a23fa017c0f213bdd473f7"
+language = "lit"
+
+[[source.file]]
+path = "keycloak/messages_ro.properties"
+url = "https://raw.githubusercontent.com/keycloak/keycloak/779aa76f87210b4a1fbc30b42415066987f65cfe/themes/src/main/resources-community/theme/base/email/messages/messages_ro.properties"
+sha256 = "635f058ce003b18201c4f0e121efb2df8181a49bdeacf205eafe8450dc21563a"
+language = "ron"
+
+[[source.file]]
+path = "keycloak/messages_ru.properties"
+url = "https://raw.githubusercontent.com/keycloak/keycloak/779aa76f87210b4a1fbc30b42415066987f65cfe/themes/src/main/resources-community/theme/base/email/messages/messages_ru.properties"
+sha256 = "2e04f20c9fbc2f4fd5d6cecf761da4b58bba65324f2438c4c5d4074201105287"
+language = "rus"
+
+[[source.file]]
+path = "keycloak/messages_sk.properties"
+url = "https://raw.githubusercontent.com/keycloak/keycloak/779aa76f87210b4a1fbc30b42415066987f65cfe/themes/src/main/resources-community/theme/base/email/messages/messages_sk.properties"
+sha256 = "310f528996f03e72a89c17e57174357a977d0672dce4863c8ffc407a5085570d"
+language = "slk"
+
+[[source.file]]
+path = "keycloak/messages_sl.properties"
+url = "https://raw.githubusercontent.com/keycloak/keycloak/779aa76f87210b4a1fbc30b42415066987f65cfe/themes/src/main/resources-community/theme/base/email/messages/messages_sl.properties"
+sha256 = "d3c30b4f2ec027e42c6f8fdce854775b81160e38e55bd628f13db472c4d203b2"
+language = "slv"
+
+[[source.file]]
+path = "keycloak/messages_tr.properties"
+url = "https://raw.githubusercontent.com/keycloak/keycloak/779aa76f87210b4a1fbc30b42415066987f65cfe/themes/src/main/resources-community/theme/base/email/messages/messages_tr.properties"
+sha256 = "e3f2d72795e5a2245ec083c8af978c7f03076bdd080173cc511b454fe34911ee"
+language = "tur"
+
+[[source.file]]
+path = "keycloak/messages_uk.properties"
+url = "https://raw.githubusercontent.com/keycloak/keycloak/779aa76f87210b4a1fbc30b42415066987f65cfe/themes/src/main/resources-community/theme/base/email/messages/messages_uk.properties"
+sha256 = "72c47d1da073ddce301b0e82b7256dfc7f0ad225e3f555d230e70d2c83412fe4"
+language = "ukr"
+
+[[source.file]]
+path = "keycloak/messages_eu.properties"
+url = "https://raw.githubusercontent.com/keycloak/keycloak/779aa76f87210b4a1fbc30b42415066987f65cfe/themes/src/main/resources-community/theme/base/email/messages/messages_eu.properties"
+sha256 = "f5ea3dcbb45f52cc23fd567ad3a72fb8a74dd392e8ae4069927a260027961c64"
+language = "eus"
+
+[[source]]
+name = "fastspell"
+description = "FastSpell gold standards: web sentences of ParaCrawl rated valid by human evaluators, product and advertising text"
+licence = "CC BY 4.0"
+licence_url = "https://github.com/mbanon/benchmarks"
+role = "evaluate"
+reader = "lines"
+
+[[source.file]]
+path = "fastspell/goldstandard.da"
+url = "https://raw.githubusercontent.com/mbanon/benchmarks/db2e88194a0a99f5903b02679139ceaa37b44a9e/langid/testsets/gold/goldstandard.da"
+sha256 = "4a23329cef3d554d0c041891f699d813266f115b4281de97a3baca6b8417e622"
+language = "dan"
+
+[[source.file]]
+path = "fastspell/goldstandard.nb"
+url = "https://raw.githubusercontent.com/mbanon/benchmarks/db2e88194a0a99f5903b02679139ceaa37b44a9e/langid/testsets/gold/goldstandard.nb"
+sha256 = "adec6e26c72144847cec8c4a580279a36d8a5e75c20505c4080e7758e546967e"
+language = "nob"
+
+[[source.file]]
+path = "fastspell/goldstandard.nn"
+url = "https://raw.githubusercontent.com/mbanon/benchmarks/db2e88194a0a99f5903b02679139ceaa37b44a9e/langid/testsets/gold/goldstandard.nn"
+sha256 = "ef52781aaf9ed82ea486f965677ec2bdc319963d97bc0a866dbc683cf0b29934"
+language = "nno"
+
+[[source.file]]
+path = "fastspell/goldstandard.el"
+url = "https://raw.githubusercontent.com/mbanon/benchmarks/db2e88194a0a99f5903b02679139ceaa37b44a9e/langid/testsets/gold/goldstandard.el"
+sha256 = "a87672bd6a47777e58ef06c25a187b094c1327006491246961d77bb5c242440c"
+language = "ell"
+
+[[source.file]]
+path = "fastspell/goldstandard.es"
+url = "https://raw.githubusercontent.com/mbanon/benchmarks/db2e88194a0a99f5903b02679139ceaa37b44a9e/langid/testsets/gold/goldstandard.es"
+sha256 = "bf178d3489f1f0f53ac1cbd8aa093266d76dc13b97fa1c1ed65f68142f317d66"
+language = "spa"
+
+[[source.file]]
+path = "fastspell/goldstandard.ca"
+url = "https://raw.githubusercontent.com/mbanon/benchmarks/db2e88194a0a99f5903b02679139ceaa37b44a9e/langid/testsets/gold/goldstandard.ca"
+sha256 = "3b295780131d19bc9300ee24cfe0472ff5be8cad9ac0e2b51942ce22bd35568c"
+language = "cat"
+
+[[source.file]]
+path = "fastspell/goldstandard.gl"
+url = "https://raw.githubusercontent.com/mbanon/benchmarks/db2e88194a0a99f5903b02679139ceaa37b44a9e/langid/testsets/gold/goldstandard.gl"
+sha256 = "32b64932be16b9b9919d96e00cb3ad970a9a900f84eb3018d21c708887f21bce"
+language = "glg"
+
+[[source.file]]
+path = "fastspell/goldstandard.cs"
+url = "https://raw.githubusercontent.com/mbanon/benchmarks/db2e88194a0a99f5903b02679139ceaa37b44a9e/langid/testsets/gold/goldstandard.cs"
+sha256 = "b6f5b75cf661f44b4a76d1373cdfbf0c440a5b953ce5bc40faf850e320c5254b"
+language = "ces"
+
+[[source.file]]
+path = "fastspell/goldstandard.hr"
+url = "https://raw.githubusercontent.com/mbanon/benchmarks/db2e88194a0a99f5903b02679139ceaa37b44a9e/langid/testsets/gold/goldstandard.hr"
+sha256 = "fdba480eacaa390f7cfb01a19e7313dc50f82c27fa160a7f856b3b6585679d68"
+language = "hrv"
+
+[[source.file]]
+path = "fastspell/goldstandard.ro"
+url = "https://raw.githubusercontent.com/mbanon/benchmarks/db2e88194a0a99f5903b02679139ceaa37b44a9e/langid/testsets/gold/goldstandard.ro"
+sha256 = "a12b8fa98a2f46a64c61038580cf89fd464b3298c430509e7bd8e7c9b6f16267"
+language = "ron"
+
+[[source.file]]
+path = "fastspell/goldstandard.sk"
+url = "https://raw.githubusercontent.com/mbanon/benchmarks/db2e88194a0a99f5903b02679139ceaa37b44a9e/langid/testsets/gold/goldstandard.sk"
+sha256 = "3c7297a67e6c3e42186a552563aef6f4eb0e3d0cca1410c7546ca7b5ccc3909e"
+language = "slk"
+
+[[source.file]]
+path = "fastspell/goldstandard.sl"
+url = "https://raw.githubusercontent.com/mbanon/benchmarks/db2e88194a0a99f5903b02679139ceaa37b44a9e/langid/testsets/gold/goldstandard.sl"
+sha256 = "60ebb5526855058bfcfc83450ef3d3e66d35ee0f1440189ea0884ec56c957e37"
+language = "slv"
+
+[[source.file]]
+path = "fastspell/goldstandard.sq"
+url = "https://raw.githubusercontent.com/mbanon/benchmarks/db2e88194a0a99f5903b02679139ceaa37b44a9e/langid/testsets/gold/goldstandard.sq"
+sha256 = "0660fc5d0615c71aece447e40221e21c885bf0da0feaf5fc8608da39a51244fb"
+language = "sqi"
+
+[[source.file]]
+path = "fastspell/goldstandard.tr"
+url = "https://raw.githubusercontent.com/mbanon/benchmarks/db2e88194a0a99f5903b02679139ceaa37b44a9e/langid/testsets/gold/goldstandard.tr"
+sha256 = "ca05468052169181ae25d84b3ae67ca6f4d54495d4e019f676a01c6cd6116d38"
+language = "tur"
+
+[[source.file]]
+path = "fastspell/goldstandard.bg"
+url = "https://raw.githubusercontent.com/mbanon/benchmarks/db2e88194a0a99f5903b02679139ceaa37b44a9e/langid/testsets/gold/goldstandard.bg"
+sha256 = "e29c00778f0a0b06d54ea70d142888487cdde00c9d0a70864ca1031a79a0cdb5"
+language = "bul"
+
+[[source.file]]
+path = "fastspell/goldstandard.bs"
+url = "https://raw.githubusercontent.com/mbanon/benchmarks/db2e88194a0a99f5903b02679139ceaa37b44a9e/langid/testsets/gold/goldstandard.bs"
+sha256 = "6f716fc110f8ea6c4a8838b397d6d8b8d1af168c6eb8fa86c58c6615ad231396"
+language = "bos"
+
+[[source.file]]
+path = "fastspell/goldstandard.mk"
+url = "https://raw.githubusercontent.com/mbanon/benchmarks/db2e88194a0a99f5903b02679139ceaa37b44a9e/langid/testsets/gold/goldstandard.mk"
+sha256 = "df9b2c55c398aaf6d6880d6e787c9fb6589934294f1e0b24cd57a4127a71610f"
+language = "mkd"
+
+[[source.file]]
+path = "fastspell/goldstandard.mt"
+url = "https://raw.githubusercontent.com/mbanon/benchmarks/db2e88194a0a99f5903b02679139ceaa37b44a9e/langid/testsets/gold/goldstandard.mt"
+sha256 = "0386e24374ffbc8f79d5a94c0f8138071091b2a0883ed7c5ec5200565c04367a"
+language = "mlt"
