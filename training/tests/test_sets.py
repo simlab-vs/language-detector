@@ -4,12 +4,14 @@ from corpora import Segment
 from sets import (
     TEST_BUCKETS,
     compose,
+    cuts,
     fragments,
     normalised,
     read_words,
     split,
     split_of,
     stable_hash,
+    whole_short,
     without_accents,
 )
 from sources import File, Role, Source
@@ -65,6 +67,21 @@ def test_splits_are_stable_and_drop_held_out_duplicates_of_training_segments(mon
     assert all(split_of(evaluation, file, row) == "test" for row in rows)
     fixed = File("y", "", "", "dan", "dev", ())
     assert all(split_of(source, fixed, row) == "dev" for row in rows)
+
+
+def test_whole_short_texts_are_distinct_segments_of_at_most_three_words():
+    segments = ["Merci !", "Merci !", "12", "Bis bald", "Wir sehen uns morgen", "A b c", "Guten Tag"]
+    assert whole_short(segments, 3) == ["Merci !", "Bis bald", "A b c"]
+    assert whole_short(segments, 9) == ["Merci !", "Bis bald", "A b c", "Guten Tag"]
+
+
+def test_cuts_are_one_to_three_words_of_longer_segments():
+    segments = ["Bis bald", *pool()]
+    made = cuts(segments, 40, random.Random(5))
+    assert len(made) == 40
+    assert {len(cut.text.split()) for cut in made} == {1, 2, 3}
+    assert all(cut.text in cut.segment and len(cut.segment.split()) > 3 for cut in made)
+    assert len(cuts(segments, 10**6, random.Random(5))) <= len(pool())
 
 
 def test_helpers():

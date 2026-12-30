@@ -6,6 +6,7 @@
 //! ```text
 //! language-detector-tools features BITS LONGEST_NGRAM WORDS INPUT.tsv OUTPUT_DIRECTORY
 //! language-detector-tools predict DETECTORS INPUT.tsv OUTPUT.tsv [MODEL...]
+//! language-detector-tools scores INPUT.tsv OUTPUT.f32 [MODEL]
 //! language-detector-tools speed DETECTORS INPUT.tsv [MODEL...]
 //! language-detector-tools parts SPLIT INPUT.jsonl OUTPUT.jsonl [MODEL]
 //! ```
@@ -20,6 +21,10 @@
 //! one text per call. A detector is one of [`Kind`]'s names, `model:NAME` for the model
 //! file `MODEL` `NAME.bin`, or `network-cuda:NAME` or `network-cpu:NAME` for the network
 //! file `NAME.onnx` on a CUDA GPU or the CPU.
+//!
+//! `scores` writes the scores of [`language_detector::Model::scores`] for the cleaned text of
+//! each line, a row of a little-endian `f32` per class; every value is NaN iff the text has no
+//! scores. It uses the model file `MODEL` if given, the embedded model otherwise.
 //!
 //! `parts` reads JSON lines with a string `text` and writes a JSON line per input line:
 //! `detect`, the tag of [`language_detector::Detector::detect`] or null, and `parts`, a list
@@ -46,6 +51,8 @@ fn main() -> ExitCode {
     let result = match arguments.iter().map(String::as_str).collect::<Vec<_>>().as_slice() {
         ["features", bits, ngram, words, input, output] => features(bits, ngram, words, input, output),
         ["predict", names, input, output, models @ ..] => predict(names, input, output, models),
+        ["scores", input, output] => scores(input, output, None),
+        ["scores", input, output, model] => scores(input, output, Some(model)),
         ["speed", names, input, models @ ..] => speed(names, input, models),
         ["parts", split, input, output] => parts(split, input, output, None),
         ["parts", split, input, output, model] => parts(split, input, output, Some(model)),
@@ -157,6 +164,34 @@ fn predict(names: &str, input: &str, output: &str, models: &[&str]) -> Result<()
     writer.flush().map_err(|error| format!("{output}: {error}"))
 }
 
+/// Write the scores of each text of `input` to `output`, by the model file `model` or the
+/// embedded model.
+///
+/// # Errors
+///
+/// A message iff a file cannot be read or written or the model file is invalid.
+fn scores(input: &str, output: &str, model: Option<&str>) -> Result<(), String> {
+    let owned = model.map(detector_of).transpose()?;
+    let model = owned.as_ref().unwrap_or_else(|| language_detector::Detector::embedded()).model();
+    let rows: Vec<Vec<f32>> = texts(input)?
+        .par_iter()
+        .map(|text| language_detector::cleaned(text).and_then(|read| model.scores(&read)))
+        .map(|scores| scores.unwrap_or_else(|| vec![f32::NAN; model.classes().len()]))
+        .collect();
+    let bytes: Vec<u8> = rows.iter().flatten().flat_map(|score| score.to_le_bytes()).collect();
+    fs::write(output, bytes).map_err(|error| format!("{output}: {error}"))
+}
+
+/// Give the detector of the model file at `path`.
+///
+/// # Errors
+///
+/// A message iff the file cannot be read or is not a model file.
+fn detector_of(path: &str) -> Result<language_detector::Detector, String> {
+    let bytes = fs::read(path).map_err(|error| format!("{path}: {error}"))?;
+    language_detector::Detector::from_bytes(&bytes).map_err(|error| format!("{path}: {error}"))
+}
+
 /// Print the microseconds per KB of text each detector of `names` takes on one thread on
 /// the texts of `input`.
 ///
@@ -203,13 +238,7 @@ fn parts(split: &str, input: &str, output: &str, model: Option<&str>) -> Result<
         "sentences" => Split::Sentences,
         other => return Err(format!("{other}: expected lines or sentences")),
     };
-    let owned = match model {
-        Some(path) => {
-            let bytes = fs::read(path).map_err(|error| format!("{path}: {error}"))?;
-            Some(language_detector::Detector::from_bytes(&bytes).map_err(|error| format!("{path}: {error}"))?)
-        }
-        None => None,
-    };
+    let owned = model.map(detector_of).transpose()?;
     let detector = owned.as_ref().unwrap_or_else(|| language_detector::Detector::embedded());
     let content = fs::read_to_string(input).map_err(|error| format!("{input}: {error}"))?;
     let texts: Vec<String> = content

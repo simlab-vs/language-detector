@@ -1,0 +1,63 @@
+# Everyday words of each language: greetings, thanks, yes and no, days, and words of emails.
+# A word may be in several lists, and is then right in each of these languages. For testing
+# only: no model is trained on this file or chosen by it.
+
+da = """Hej, Goddag, Godmorgen, Godaften, Farvel, Tak, Mange tak, Ja, Nej, Undskyld, Velkommen,
+mandag, tirsdag, onsdag, torsdag, fredag, lørdag, søndag, i dag, i morgen, i går,
+Faktura, Regning, Ordre, Betaling, Adgangskode, Dato, Møde, Besked, Vedhæftet, Tilbud, Kunde,
+Levering, Venlig hilsen, Med venlig hilsen, Bekræftelse, Påmindelse, Spørgsmål"""
+de = """Hallo, Guten Tag, Guten Morgen, Guten Abend, Auf Wiedersehen, Danke, Vielen Dank, Ja, Nein,
+Bitte, Entschuldigung, Willkommen, Montag, Dienstag, Mittwoch, Donnerstag, Freitag, Samstag,
+Sonntag, heute, morgen, gestern, Rechnung, Bestellung, Zahlung, Passwort, Datum, Termin,
+Nachricht, Anhang, Angebot, Kunde, Lieferung, Freundliche Grüsse, Mit freundlichen Grüßen,
+Bestätigung, Erinnerung, Frage"""
+el = """Γεια σας, Καλημέρα, Καλησπέρα, Αντίο, Ευχαριστώ, Ευχαριστώ πολύ, Ναι, Όχι, Παρακαλώ, Συγγνώμη,
+Δευτέρα, Τρίτη, Τετάρτη, Πέμπτη, Παρασκευή, Σάββατο, Κυριακή, σήμερα, αύριο, χθες, Τιμολόγιο,
+Παραγγελία, Πληρωμή, Κωδικός, Ημερομηνία, Συνάντηση, Μήνυμα, Συνημμένο, Προσφορά, Πελάτης"""
+en = """Hi, Hello, Good morning, Good evening, Goodbye, Thanks, Thank you, Yes, No, Please, Sorry,
+Welcome, Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday, today, tomorrow,
+yesterday, Invoice, Order, Payment, Password, Date, Meeting, Message, Attachment, Offer,
+Customer, Delivery, Kind regards, Best regards, Confirmation, Reminder, Question"""
+es = """Hola, Buenos días, Buenas tardes, Adiós, Gracias, Muchas gracias, Sí, No, Por favor, Perdón,
+Bienvenido, lunes, martes, miércoles, jueves, viernes, sábado, domingo, hoy, mañana, ayer,
+Factura, Pedido, Pago, Contraseña, Fecha, Reunión, Mensaje, Adjunto, Oferta, Cliente, Entrega,
+Saludos, Un cordial saludo, Confirmación, Recordatorio, Pregunta"""
+fi = """Hei, Moi, Terve, Hyvää päivää, Hyvää huomenta, Hyvää iltaa, Näkemiin, Kiitos, Paljon kiitoksia,
+Kyllä, Joo, Ei, Anteeksi, Tervetuloa, maanantai, tiistai, keskiviikko, torstai, perjantai,
+lauantai, sunnuntai, tänään, huomenna, eilen, Lasku, Tilaus, Maksu, Salasana, Päivämäärä,
+Kokous, Viesti, Liite, Tarjous, Asiakas, Toimitus, Ystävällisin terveisin, Vahvistus, Muistutus,
+Kysymys"""
+fr = """Bonjour, Salut, Bonsoir, Au revoir, Merci, Merci beaucoup, Oui, Non, Pardon, Bienvenue, lundi,
+mardi, mercredi, jeudi, vendredi, samedi, dimanche, aujourd'hui, demain, hier, Facture, Commande,
+Paiement, Mot de passe, Date, Réunion, Message, Pièce jointe, Offre, Client, Livraison,
+Cordialement, Meilleures salutations, Confirmation, Rappel, Question"""
+it = """Ciao, Buongiorno, Buonasera, Arrivederci, Grazie, Grazie mille, Sì, No, Prego, Scusi, Benvenuto,
+lunedì, martedì, mercoledì, giovedì, venerdì, sabato, domenica, oggi, domani, ieri, Fattura,
+Ordine, Pagamento, Password, Data, Riunione, Messaggio, Allegato, Offerta, Cliente, Consegna,
+Cordiali saluti, Distinti saluti, Conferma, Promemoria, Domanda"""
+nb = """Hei, God dag, God morgen, God kveld, Ha det, Takk, Tusen takk, Ja, Nei, Unnskyld, Velkommen,
+mandag, tirsdag, onsdag, torsdag, fredag, lørdag, søndag, i dag, i morgen, i går, Faktura,
+Regning, Ordre, Betaling, Passord, Dato, Møte, Melding, Vedlegg, Tilbud, Kunde, Levering,
+Vennlig hilsen, Med vennlig hilsen, Bekreftelse, Påminnelse, Spørsmål"""
+nl = """Hallo, Goedendag, Goedemorgen, Goedenavond, Tot ziens, Bedankt, Dank u wel, Ja, Nee, Sorry,
+Welkom, maandag, dinsdag, woensdag, donderdag, vrijdag, zaterdag, zondag, vandaag, morgen,
+gisteren, Factuur, Bestelling, Betaling, Wachtwoord, Datum, Vergadering, Bericht, Bijlage,
+Aanbod, Klant, Levering, Vriendelijke groeten, Met vriendelijke groet, Bevestiging, Herinnering,
+Vraag"""
+nn = """Hei, God dag, God morgon, God kveld, Ha det, Takk, Tusen takk, Ja, Nei, Orsak, Velkomen, måndag,
+tysdag, onsdag, torsdag, fredag, laurdag, søndag, i dag, i morgon, i går, Faktura, Rekning,
+Ordre, Betaling, Passord, Dato, Møte, Melding, Vedlegg, Tilbod, Kunde, Levering, Venleg helsing,
+Med venleg helsing, Stadfesting, Påminning, Spørsmål"""
+pl = """Cześć, Dzień dobry, Dobry wieczór, Do widzenia, Dziękuję, Dziękuję bardzo, Tak, Nie, Proszę,
+Przepraszam, Witamy, poniedziałek, wtorek, środa, czwartek, piątek, sobota, niedziela, dzisiaj,
+jutro, wczoraj, Faktura, Zamówienie, Płatność, Hasło, Data, Spotkanie, Wiadomość, Załącznik,
+Oferta, Klient, Dostawa, Pozdrawiam, Z poważaniem, Potwierdzenie, Przypomnienie, Pytanie"""
+pt = """Olá, Bom dia, Boa tarde, Boa noite, Adeus, Obrigado, Muito obrigado, Sim, Não, Por favor,
+Desculpe, Bem-vindo, segunda-feira, terça-feira, quarta-feira, quinta-feira, sexta-feira, sábado,
+domingo, hoje, amanhã, ontem, Fatura, Pedido, Pagamento, Senha, Data, Reunião, Mensagem, Anexo,
+Oferta, Cliente, Entrega, Atenciosamente, Com os melhores cumprimentos, Confirmação, Lembrete,
+Pergunta"""
+sv = """Hej, God dag, God morgon, God kväll, Hej då, Tack, Tack så mycket, Ja, Nej, Ursäkta, Välkommen,
+måndag, tisdag, onsdag, torsdag, fredag, lördag, söndag, i dag, i morgon, i går, Faktura,
+Räkning, Beställning, Betalning, Lösenord, Datum, Möte, Meddelande, Bilaga, Erbjudande, Kund,
+Leverans, Vänliga hälsningar, Med vänliga hälsningar, Bekräftelse, Påminnelse, Fråga"""

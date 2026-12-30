@@ -2,7 +2,7 @@
 
 Usage, from ``training/``::
 
-    uv run python pipeline.py held-out             # out/sets/dev.tsv, out/sets/test/*.tsv, out/sets/mixed/*.jsonl
+    uv run python pipeline.py held-out             # out/sets/dev*.tsv, out/sets/test/*.tsv, out/sets/mixed/*.jsonl
     uv run python pipeline.py train recipes/X.toml # out/runs/X/
 
 A run writes its training table, its model file iff the crate reads its kind
@@ -28,12 +28,15 @@ from corpora import OTHER, label
 from recipe import CLASSES, TRAIN_BUCKETS, Data, Recipe, load
 from sets import (
     TEST_BUCKETS,
+    Cut,
     Split,
     compose,
+    cuts,
     fragments,
     shuffled,
     split,
     stable_hash,
+    whole_short,
     without_accents,
     write,
 )
@@ -49,6 +52,12 @@ TEST_TEXTS = 500
 
 DEV_TEXTS = 150
 """Development texts per source, language and bucket of ``TEST_BUCKETS``."""
+
+SHORT_TEXTS = 600
+"""Held-out whole short segments per source and language, and as many cuts."""
+
+OTHER_SHORT_TEXTS = 150
+"""The same for each language that is none of the model's."""
 
 
 def generator(*parts: str) -> random.Random:
@@ -71,23 +80,46 @@ def held_out_rows(parts: dict[str, list[str]], per_bucket: int, seed: str) -> li
     return rows
 
 
+def short_rows(parts: dict[str, list[str]], seed: str) -> tuple[list[tuple[str, str]], list[tuple[str, str]]]:
+    """Give the held-out whole short segments and the cuts of each language, up to ``SHORT_TEXTS`` of each."""
+    whole: list[tuple[str, str]] = []
+    cut: list[tuple[str, str]] = []
+    for language in sorted(parts):
+        random_ = generator("short", seed, language)
+        count = SHORT_TEXTS if label(language) != OTHER else OTHER_SHORT_TEXTS
+        pool = shuffled(parts[language], random_)
+        whole.extend((language, text) for text in whole_short(pool, count))
+        cut.extend((language, piece.text) for piece in cuts(pool, count, random_))
+    return whole, cut
+
+
 ROBUSTNESS = ("ud", "ntrex")
 """Sources whose test texts are also written in upper case and without accents."""
 
 
 def held_out(splits: dict[str, Split]) -> None:
-    """Write the development table, a test table per source, and the mixed texts of ``mixed.write_mixed``.
+    """Write the development tables, the test tables of each source, and the mixed texts of ``mixed.write_mixed``.
 
-    The test tables of ``ROBUSTNESS`` are also written in upper case and without accents.
+    Short texts are in tables of their own: ``dev-short``, and ``NAME-whole`` and ``NAME-cut``
+    of each source. The other test tables of ``ROBUSTNESS`` are also written in upper case and
+    without accents.
     """
     dev = []
+    dev_short = []
     for name, parts in splits.items():
         rows = held_out_rows(parts.test, TEST_TEXTS, f"test:{name}")
         print(f"test {name}: {write(OUT / f'sets/test/{name}.tsv', rows)} texts")
         if name in ROBUSTNESS:
             write(OUT / f"sets/test/{name}-upper.tsv", [(code, text.upper()) for code, text in rows])
             write(OUT / f"sets/test/{name}-unaccented.tsv", [(code, without_accents(text)) for code, text in rows])
+        whole, cut = short_rows(parts.test, f"test:{name}")
+        for kind, short in (("whole", whole), ("cut", cut)):
+            if short:
+                write(OUT / f"sets/test/{name}-{kind}.tsv", short)
         dev.extend(held_out_rows(parts.dev, DEV_TEXTS, f"dev:{name}"))
+        for rows in short_rows(parts.dev, f"dev:{name}"):
+            dev_short.extend(rows)
+    print(f"dev-short: {write(OUT / 'sets/dev-short.tsv', dev_short)} texts")
     print(f"dev: {write(OUT / 'sets/dev.tsv', dev)} texts")
     mixed.write_mixed(splits)
 
@@ -106,6 +138,30 @@ def training_rows(recipe: Recipe, data: Data, parts: Split) -> list[tuple[str, s
             made.extend(fragments(pool, count * len(TRAIN_BUCKETS), random_))
         rows.extend((language, augmented(recipe, text, random_)) for text in made)
     return rows
+
+
+def short_training_rows(
+    recipe: Recipe, data: Data, parts: Split
+) -> tuple[list[tuple[str, str]], list[tuple[str, Cut]]]:
+    """Give the whole short segments and the cuts ``recipe`` takes from one source, each with its language."""
+    whole: list[tuple[str, str]] = []
+    cut: list[tuple[str, Cut]] = []
+    for language in sorted(parts.train):
+        count = data.short_texts if label(language) != OTHER else data.other_short_texts
+        if language in data.leave_out or count == 0:
+            continue
+        random_ = generator("short", recipe.name, str(recipe.seed), data.source, language)
+        pool = shuffled(parts.train[language], random_)
+        whole.extend((language, text) for text in whole_short(pool, count))
+        cut.extend((language, piece) for piece in cuts(pool, count, random_))
+    return whole, cut
+
+
+def accentless_copies(recipe: Recipe, rows: list[tuple[str, str]]) -> list[tuple[str, str]]:
+    """Give the recipe's share of the ``rows`` with combining marks, without them."""
+    random_ = generator("accents", recipe.name, str(recipe.seed))
+    changed = [(language, plain) for language, text in rows if (plain := without_accents(text)) != text]
+    return [row for row in changed if random_.random() < recipe.augment.short_without_accents]
 
 
 def augmented(recipe: Recipe, text: str, random_: random.Random) -> str:
@@ -129,8 +185,8 @@ HELD_OUT = OUT / "sets"
 
 
 def held_out_tables() -> list[Path]:
-    """Give the development table, then the test tables in the order of their names."""
-    return [HELD_OUT / "dev.tsv", *sorted((HELD_OUT / "test").glob("*.tsv"))]
+    """Give the development tables, then the test tables in the order of their names."""
+    return [HELD_OUT / "dev.tsv", HELD_OUT / "dev-short.tsv", *sorted((HELD_OUT / "test").glob("*.tsv"))]
 
 
 def training_table(recipe: Recipe, splits: dict[str, Split]) -> Path:
@@ -139,13 +195,37 @@ def training_table(recipe: Recipe, splits: dict[str, Split]) -> Path:
     table = OUT / "runs" / recipe.name / "train.tsv"
     print(f"{recipe.name}: {write(table, rows)} training texts")
     if recipe.drop_english:
-        kept = without_english_lookalikes(rows, table.with_name("langid.tsv"))
-        print(f"{recipe.name}: {len(rows) - write(table, kept)} dropped as English")
+        english = english_lookalikes(rows, table.with_name("langid.tsv"))
+        kept = [row for row, dropped in zip(rows, english, strict=True) if not dropped]
+        print(f"{recipe.name}: {len(rows) - len(kept)} dropped as English")
+        rows = kept
+    short = short_training_texts(recipe, splits, table.with_name("langid-short.tsv"))
+    print(f"{recipe.name}: {len(short)} short training texts")
+    write(table, [*rows, *short])
     return table
 
 
-def without_english_lookalikes(rows: list[tuple[str, str]], scratch: Path) -> list[tuple[str, str]]:
-    """Give ``rows`` but those not labelled English that langid reads as English.
+def short_training_texts(recipe: Recipe, splits: dict[str, Split], scratch: Path) -> list[tuple[str, str]]:
+    """Give the short training texts of ``recipe`` with their languages.
+
+    Iff the recipe drops English, a cut is left out if its segment reads as English; a whole
+    short segment is too short to tell. ``scratch`` receives langid's predictions.
+    """
+    whole: list[tuple[str, str]] = []
+    cut: list[tuple[str, Cut]] = []
+    for data in recipe.data:
+        found = short_training_rows(recipe, data, splits[data.source])
+        whole.extend(found[0])
+        cut.extend(found[1])
+    if recipe.drop_english and cut:
+        english = english_lookalikes([(language, piece.segment) for language, piece in cut], scratch)
+        cut = [row for row, dropped in zip(cut, english, strict=True) if not dropped]
+    rows = [*whole, *((language, piece.text) for language, piece in cut)]
+    return [*rows, *accentless_copies(recipe, rows)]
+
+
+def english_lookalikes(rows: list[tuple[str, str]], scratch: Path) -> list[bool]:
+    """Give for each of ``rows`` True iff it is not labelled English but langid reads it as English.
 
     Such texts are untranslated interface strings, or English paragraphs of documents of
     another language. ``scratch`` receives langid's predictions.
@@ -156,7 +236,7 @@ def without_english_lookalikes(rows: list[tuple[str, str]], scratch: Path) -> li
     )
     with scratch.open(encoding="utf-8") as stream:
         read = [line.rstrip("\n") for line in stream][1:]
-    return [row for row, tag in zip(rows, read, strict=True) if not (tag == "en" and label(row[0]) != "en")]
+    return [tag == "en" and label(language) != "en" for (language, _), tag in zip(rows, read, strict=True)]
 
 
 def train(recipe: Recipe, table: Path) -> None:

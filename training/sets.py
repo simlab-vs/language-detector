@@ -7,12 +7,14 @@ whose normalised text is also a training segment of any source is dropped.
 
 Texts are made per source and language from shuffled segments: joined by spaces up to a
 length drawn in a bucket, or a window of words of a segment longer than the bucket.
-Training texts also include fragments, one to four consecutive words of a segment.
+Training texts also include fragments, one to four consecutive words of a segment, and
+short texts of one to three words: whole segments and cuts of longer ones.
 
 Tables are lines ``language<TAB>text``, the language as ISO 639-3.
 """
 
 import hashlib
+import itertools
 import random
 import re
 import unicodedata
@@ -26,6 +28,12 @@ from sources import File, Role, Source, fetch
 
 TEST_BUCKETS = ((12, 20), (20, 50), (50, 100), (100, 301))
 """Length buckets of held-out texts, in characters: lower bound inclusive, upper bound exclusive."""
+
+SHORT_BUCKETS = ((3, 6), (6, 9), (9, 12))
+"""Length buckets of texts shorter than ``TEST_BUCKETS``, in the same form."""
+
+MOST_SHORT_WORDS = 3
+"""Most words of a short text."""
 
 SHORTEST = 12
 """Fewest characters, white space left out, of a fragment."""
@@ -150,6 +158,44 @@ def fragments(pool: list[str], count: int, generator: random.Random) -> list[str
         fragment = " ".join(words[start : start + span])
         if sum(not character.isspace() for character in fragment) >= SHORTEST:
             made.append(fragment)
+    return made
+
+
+def has_letters(text: str) -> bool:
+    """Give True iff ``text`` has a letter."""
+    return any(character.isalpha() for character in text)
+
+
+def whole_short(pool: list[str], count: int) -> list[str]:
+    """Give the first ``count`` distinct segments of ``pool`` with letters and at most ``MOST_SHORT_WORDS`` words."""
+    found = (text for text in pool if len(text.split(" ")) <= MOST_SHORT_WORDS and has_letters(text))
+    return list(itertools.islice(dict.fromkeys(found), count))
+
+
+@dataclass(frozen=True)
+class Cut:
+    """Consecutive words of a segment."""
+
+    segment: str
+    text: str
+
+
+def cuts(pool: list[str], count: int, generator: random.Random) -> list[Cut]:
+    """Give up to ``count`` cuts with letters, each of one to ``MOST_SHORT_WORDS`` words of a longer segment.
+
+    A segment of ``pool`` gives at most one, in the order of ``pool``.
+    """
+    made: list[Cut] = []
+    for segment in pool:
+        words = segment.split(" ")
+        if len(made) == count:
+            break
+        if len(words) > MOST_SHORT_WORDS:
+            span = generator.randint(1, MOST_SHORT_WORDS)
+            start = generator.randrange(len(words) - span + 1)
+            text = " ".join(words[start : start + span])
+            if has_letters(text):
+                made.append(Cut(segment, text))
     return made
 
 

@@ -1,0 +1,71 @@
+description = "linear-18-clean with short texts: whole segments of one to three words and cuts of one to three words, a fifth of those with accents also without them"
+seed = 15
+drop_english = true
+
+[features]
+bits = 18
+longest_ngram = 5
+words = true
+
+[training]
+kind = "linear"
+hidden = 0
+epochs = 6
+batch = 256
+learning_rate = 0.02
+weight_decay = 0.0
+
+[augment]
+short_without_accents = 0.2
+
+[[data]]
+source = "tatoeba"
+texts = 6000
+other_texts = 300
+short_texts = 12000
+other_short_texts = 600
+leave_out = ["hun", "ind"]
+
+[[data]]
+source = "thunderbird"
+texts = 2000
+other_texts = 200
+short_texts = 4000
+other_short_texts = 400
+leave_out = ["hun", "ind"]
+
+[[data]]
+source = "massive"
+texts = 2000
+other_texts = 200
+short_texts = 4000
+other_short_texts = 400
+leave_out = ["hun", "ind"]
+
+[[data]]
+source = "common-voice"
+texts = 2000
+other_texts = 200
+short_texts = 4000
+other_short_texts = 400
+leave_out = ["hun", "ind"]
+
+[[data]]
+source = "fineweb-2"
+texts = 3000
+other_texts = 300
+short_texts = 6000
+other_short_texts = 600
+leave_out = ["hun", "ind"]
+
+[[data]]
+source = "npk"
+texts = 3000
+other_texts = 0
+short_texts = 6000
+
+[[data]]
+source = "c4"
+texts = 3000
+other_texts = 0
+short_texts = 6000

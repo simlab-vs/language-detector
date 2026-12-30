@@ -24,6 +24,19 @@ bucket. A text joins shuffled segments up to a length drawn in the bucket, or ta
 window of words from a longer segment. `ud` and `ntrex` also have tables in upper case
 and without accents.
 
+Short texts have tables of their own, with up to 600 texts per language, 150 for a language
+that is none of the model's:
+
+- `NAME-whole`: distinct segments of one to three words, such as a greeting or a button.
+- `NAME-cut`: one to three words in a row, from a random place in a longer segment.
+
+`dev-short` holds the same from the development segments of every training source.
+
+[`training/everyday.toml`](../training/everyday.toml) lists about 40 everyday words and
+phrases per language, written for this repository: greetings, thanks, yes and no, days, and
+words of emails. A word is right in every language that lists it. It only tests: no model is
+trained on it or chosen by it.
+
 The mixed tables (`out/sets/mixed/`) hold texts laid out as the visible text of emails,
 100 per layout and choice of languages: each language alone, English with each other
 language, and German, French and Italian in pairs and all three. Each language gets a

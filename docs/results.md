@@ -23,24 +23,24 @@ sentences. The other detectors always answer, so the rest is wrong.
 
 | Texts in the 13 languages       |  3-5 |  6-8 | 9-11 | 12-19 | 20-49 | 50-99 | 100-300 |
 | ------------------------------- | ---: | ---: | ---: | ----: | ----: | ----: | ------: |
-| **this one, right**             | 55.4 | 69.1 | 78.4 |  87.1 |  95.7 |  99.0 |    99.9 |
-| this one, wrong                 | 11.4 | 12.6 |  9.7 |   7.5 |   2.8 |   0.8 |     0.1 |
-| this one, unsure                | 33.3 | 18.4 | 11.9 |   5.4 |   1.5 |   0.1 |     0.0 |
-| lingua 1.8, 22 languages, right | 53.5 | 66.5 | 71.4 |  82.6 |  93.2 |  98.5 |    99.7 |
-| langid-rs 1.1, right            | 33.5 | 47.0 | 54.6 |  70.2 |  87.9 |  95.9 |    99.1 |
-| whatlang 0.18, right            | 38.5 | 39.2 | 46.4 |  58.0 |  76.1 |  89.8 |    97.6 |
+| **this one, right**             | 54.9 | 68.8 | 78.4 |  87.1 |  95.7 |  99.0 |    99.9 |
+| this one, wrong                 |  9.3 | 10.9 |  9.3 |   7.5 |   2.8 |   0.8 |     0.1 |
+| this one, unsure                | 35.9 | 20.3 | 12.3 |   5.4 |   1.5 |   0.1 |     0.0 |
+| lingua 1.8, 22 languages, right | 54.8 | 70.1 | 74.5 |  82.6 |  93.2 |  98.5 |    99.7 |
+| langid-rs 1.1, right            | 32.9 | 46.5 | 56.5 |  70.2 |  87.9 |  95.9 |    99.1 |
+| whatlang 0.18, right            | 38.2 | 37.7 | 47.3 |  58.0 |  76.1 |  89.8 |    97.6 |
 
 | Texts in other languages        |  3-5 |  6-8 | 9-11 | 12-19 | 20-49 | 50-99 | 100-300 |
 | ------------------------------- | ---: | ---: | ---: | ----: | ----: | ----: | ------: |
-| **this one, right**             | 44.8 | 62.6 | 72.3 |  82.7 |  94.3 |  98.8 |   100.0 |
-| this one, wrong                 | 21.7 | 17.0 | 13.5 |   9.5 |   4.0 |   1.0 |     0.0 |
-| this one, unsure                | 33.6 | 20.3 | 14.2 |   7.8 |   1.7 |   0.2 |     0.0 |
-| lingua 1.8, 22 languages, right | 63.2 | 70.3 | 69.9 |  73.7 |  76.3 |  76.7 |    75.6 |
-| langid-rs 1.1, right            | 37.4 | 54.8 | 65.9 |  78.0 |  92.6 |  97.7 |    99.6 |
-| whatlang 0.18, right            | 79.0 | 77.9 | 78.4 |  81.5 |  85.9 |  88.1 |    87.1 |
+| **this one, right**             | 49.3 | 59.7 | 72.5 |  82.7 |  94.3 |  98.8 |   100.0 |
+| this one, wrong                 | 17.6 | 18.1 | 15.0 |   9.5 |   4.0 |   1.0 |     0.0 |
+| this one, unsure                | 33.0 | 22.2 | 12.4 |   7.8 |   1.7 |   0.2 |     0.0 |
+| lingua 1.8, 22 languages, right | 64.2 | 68.0 | 71.3 |  73.7 |  76.3 |  76.7 |    75.6 |
+| langid-rs 1.1, right            | 38.7 | 54.1 | 64.2 |  78.0 |  92.6 |  97.7 |    99.6 |
+| whatlang 0.18, right            | 77.4 | 80.8 | 81.4 |  81.5 |  85.9 |  88.1 |    87.1 |
 
 The texts of fewer than 12 characters are one to three words in a row, cut from the
-sentences of the same sources by a program that is not in this repository. In other
+sentences of the same sources. In other
 languages, lingua and whatlang are right more often on them, but they also call many texts
 in the 13 languages another language or a wrong one.
 
@@ -57,10 +57,17 @@ For the same texts, lingua takes about 130 times and langid about 80 times as lo
   sure of short texts. The correction has one number, chosen on development texts. On test
   texts of 3 to 99 characters, 77 to 83 % of the answers with a probability of 70 to 90 %
   are right, depending on the length.
-- **The languages differ.** Of the texts of 3 to 11 characters, 97 % of the Greek and 82 % of
-  the English and Finnish ones are right, but 60 % of the Swedish, 56 % of the Nynorsk, 50 %
-  of the Bokmål and 37 % of the Danish ones. Most of the wrong Danish ones are given as
+- **The languages differ.** Of the texts of 3 to 11 characters, 95 % of the Greek and 84 % of
+  the English, German and Polish ones are right, but 63 % of the Portuguese, 55 % of the
+  Nynorsk and 44 % of the Bokmål and Danish ones. Most of the wrong Danish ones are given as
   Norwegian.
+- **Training with short texts is not worth its price yet.** The recipe `linear-18-short` adds
+  segments and cuts of one to three words. At 3 to 11 characters, it is right for 67 %
+  instead of 62 % of the texts in other languages, 84 % instead of 72 % of the Dutch and
+  90 % instead of 80 % of the Finnish ones, but 77 % instead of 84 % of the English ones. It also
+  takes longer texts in Maltese, Afrikaans and Galician for one of the 13 languages more
+  often: at 50 to 99 characters, 98.5 % instead of 98.8 % of the texts in other languages are
+  right.
 
 ## Texts in several languages
 

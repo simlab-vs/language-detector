@@ -93,11 +93,13 @@ cd training
 uv run python sources.py                  # fetch and verify every pinned file
 uv run python pipeline.py held-out        # write the development, test and mixed tables to out/sets/
 uv run python pipeline.py train recipes/linear-18-clean.toml   # out/runs/linear-18-clean/
+uv run python sureness.py out/runs/linear-18-clean/model.bin   # how honest its probabilities are: out/sureness.md
 mkdir -p out/predictions
 for table in out/sets/test/*.tsv; do      # predictions of the other detectors
   ../target/release/language-detector-tools predict own,lingua-22,langid,whatlang "$table" "out/predictions/$(basename "$table")"
 done
-uv run python report.py own lingua-22 langid run:linear-18-clean   # out/report.md
+uv run python report.py own lingua-22 langid whatlang   # out/report.md
+uv run python everyday.py                 # greetings, days and other everyday words
 uv run python mixed.py                    # languages of the parts of email-like texts: out/mixed.md
 ```
 

@@ -27,6 +27,12 @@ class Data:
     """Texts per bucket of each other language, and as many fragments iff ``fragments``."""
 
     fragments: bool
+    short_texts: int
+    """Whole segments of at most ``sets.MOST_SHORT_WORDS`` words per language of ``TAGS``, and as many cuts."""
+
+    other_short_texts: int
+    """Whole short segments of each other language, and as many cuts."""
+
     leave_out: tuple[str, ...]
     """ISO 639-3 codes of the languages kept out of training."""
 
@@ -40,6 +46,9 @@ class Augment:
 
     without_accents: float
     """Share stripped of combining marks."""
+
+    short_without_accents: float
+    """Share of the short texts with combining marks that are added again without them."""
 
 
 @dataclass(frozen=True)
@@ -75,10 +84,16 @@ def load(path: Path) -> Recipe:
                 texts=entry["texts"],
                 other_texts=entry["other_texts"],
                 fragments=entry.get("fragments", True),
+                short_texts=entry.get("short_texts", 0),
+                other_short_texts=entry.get("other_short_texts", 0),
                 leave_out=tuple(entry.get("leave_out", ())),
             )
             for entry in document["data"]
         ),
-        augment=Augment(upper=augment.get("upper", 0.0), without_accents=augment.get("without_accents", 0.0)),
+        augment=Augment(
+            upper=augment.get("upper", 0.0),
+            without_accents=augment.get("without_accents", 0.0),
+            short_without_accents=augment.get("short_without_accents", 0.0),
+        ),
         drop_english=document.get("drop_english", False),
     )
