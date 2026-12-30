@@ -43,25 +43,23 @@ Its steps can also be used alone, for example to show the language of each line,
 split by sentences instead:
 
 ```rust
-use language_detector::{CHANGE_COST, Detector, Split, shares};
+use language_detector::{Detector, SURE_PROBABILITY, Split, shares};
 
-let detector = Detector::embedded();
-let text = "Die Sitzung findet am Montag statt.\nLa séance aura lieu lundi.\nOk";
-let alone = detector.parts(text, Split::Lines);
-let together = detector.smoothed(alone, CHANGE_COST);
-let shares = shares(&together);
+let text = "Die Sitzung findet am Montag statt. La séance aura lieu lundi. Ok";
+let mut parts = Detector::embedded().parts(text, Split::Sentences);
+parts.retain(|part| part.probability >= Some(SURE_PROBABILITY));
+let shares = shares(&parts);
 ```
 
 1. `parts` splits the text by `Split::Lines` or `Split::Sentences` and detects the
-   language of each part alone. A part has its byte range, its language, and the
-   probability the model gives that language. A part has no language if none is probable enough.
+   language of each part. A part has its byte range, its language, and the probability the
+   model gives that language. A part has no language if none is probable enough.
    `part` does the same for a range of your own.
-2. `smoothed`, optional, chooses the languages of neighbouring parts together, so that an
-   uncertain part takes its neighbours' language.
-3. `shares` sums the parts up.
+2. `shares` sums parts up.
 
-`languages` splits by lines and smooths. Split by sentences if a line can have several
-languages. How often each way is right is in
+`languages` splits by lines and counts only those whose language has a probability of at
+least 99 %. It can be empty for a short text for which `detect` gives a language. Split by
+sentences if a line can have several languages. How often each way is right is in
 [`docs/results.md`](docs/results.md#texts-in-several-languages).
 
 ## Layout

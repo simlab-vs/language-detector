@@ -3,8 +3,8 @@
 //!
 //! [`Detector::languages`] gives the languages of a text and their shares. Its steps can be
 //! used alone: [`Split::ranges`] splits a text, [`Detector::part`] detects the language of a
-//! range of it, [`Detector::smoothed`] chooses the languages of neighbouring parts together,
-//! and [`shares`] sums the parts up.
+//! range of it, and [`shares`] sums parts up, for example those of at least
+//! [`SURE_PROBABILITY`].
 //!
 //! ```
 //! use language_detector::{Detection, Detector, Language, Split, shares};
@@ -21,7 +21,12 @@ use std::cmp::Reverse;
 use std::collections::BTreeMap;
 use std::ops::Range;
 
-use crate::{CHANGE_COST, Detection, Detector, words};
+use crate::{Detection, Detector, words};
+
+/// Least probability of the lines that [`Detector::languages`] counts.
+///
+/// A text has many lines, and one wrong line is enough to report a language that is not in it.
+pub const SURE_PROBABILITY: f32 = 0.99;
 
 /// Characters that end a line: the mandatory breaks of the Unicode standard.
 const LINE_ENDS: [char; 7] = ['\n', '\u{b}', '\u{c}', '\r', '\u{85}', '\u{2028}', '\u{2029}'];
@@ -77,20 +82,16 @@ fn trimmed(text: &str, range: Range<usize>) -> Option<Range<usize>> {
 ///
 /// # Invariants
 ///
-/// `probability` is `None` iff `detection` is, and `probabilities` is `None` only if
-/// `detection` is.
+/// `probability` is `None` iff `detection` is.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Part {
     /// Byte range in the text.
     pub range: Range<usize>,
-    /// Language: of the part alone, [`Detector::detect`], or chosen with its neighbours',
-    /// [`Detector::smoothed`]. `None` iff the part alone has none, for
-    /// example because it could be in several languages: [`Detector::candidates`] gives them.
+    /// Language, `None` iff [`Detector::detect`] gives none, for example because the part could
+    /// be in several languages: [`Detector::candidates`] gives them.
     pub detection: Option<Detection>,
-    /// Probability of `detection` for the part alone, in [0, 1].
+    /// Probability of `detection`, in [0, 1].
     pub probability: Option<f32>,
-    /// [`Detector::probabilities`] of the part alone.
-    pub probabilities: Option<Vec<f32>>,
     /// Characters, white space left out, of the words that [`crate::cleaned`] keeps.
     pub characters: usize,
 }
@@ -108,11 +109,14 @@ pub struct Share {
 
 impl Detector {
     /// Give the languages of `text` and their shares, largest first: the [`shares`] of its
-    /// lines, their detections chosen together at [`CHANGE_COST`].
+    /// lines of at least [`SURE_PROBABILITY`].
     ///
-    /// Of a line in several languages only one is given.
+    /// Of a line in several languages at most one is given. Empty iff no line is that sure,
+    /// as in many short texts for which [`Detector::detect`] gives a language.
     pub fn languages(&self, text: &str) -> Vec<Share> {
-        shares(&self.smoothed(self.parts(text, Split::Lines), CHANGE_COST))
+        let mut lines = self.parts(text, Split::Lines);
+        lines.retain(|line| line.probability >= Some(SURE_PROBABILITY));
+        shares(&lines)
     }
 
     /// Give the parts of `text` by `split` with their languages, in the order of the text.
@@ -129,10 +133,8 @@ impl Detector {
     /// Iff `range` is not a range of `text` that starts and ends at character boundaries.
     pub fn part(&self, text: &str, range: Range<usize>) -> Part {
         let part = &text[range.clone()];
-        let probabilities = self.probabilities(part);
-        let (detection, probability) = probabilities.as_deref().and_then(|found| self.most_probable(found)).unzip();
-        let characters = words(part).map(|word| word.chars().count()).sum();
-        Part { range, detection, probability, probabilities, characters }
+        let (detection, probability) = self.most_probable(part).unzip();
+        Part { range, detection, probability, characters: words(part).map(|word| word.chars().count()).sum() }
     }
 }
 
@@ -209,8 +211,7 @@ mod tests {
 
     #[test]
     fn shares_are_largest_first_leave_out_undetected_parts_and_sum_to_one() {
-        let part =
-            |detection, characters| Part { range: 0..1, detection, probability: None, probabilities: None, characters };
+        let part = |detection, characters| Part { range: 0..1, detection, probability: None, characters };
         let german = Detection::Language(Language::German);
         let parts = [
             part(Some(Detection::Other), 10),

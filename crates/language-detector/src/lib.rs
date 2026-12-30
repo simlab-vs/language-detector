@@ -18,20 +18,18 @@
 //!
 //! [`detect`] gives one class for the whole text. For a text that holds its message in
 //! several languages, such as English and a local language, it is usually the language
-//! with the most text. [`languages`] gives every language and its share of the text, and
+//! with the most text. [`languages`] gives the languages of its lines and their shares, and
 //! [`Detector::parts`] the language of each line or sentence.
 
 pub mod features;
 pub mod model;
 pub mod parts;
-pub mod smoothing;
 
 use std::sync::LazyLock;
 
 pub use features::FeatureSpace;
 pub use model::{FormatError, Model};
-pub use parts::{Part, Share, Split, shares};
-pub use smoothing::CHANGE_COST;
+pub use parts::{Part, SURE_PROBABILITY, Share, Split, shares};
 
 /// A language the model detects.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -227,15 +225,15 @@ impl Detector {
     /// The probability is of the whole text. For a text in several languages, the class is
     /// usually the language with the most text, but may be another of them, or
     /// [`Detection::Other`] when no language has most of the text. [`Detector::languages`]
-    /// gives every language, the one with the most text first.
+    /// gives the languages of its lines, the one with the most text first.
     pub fn detect(&self, text: &str) -> Option<Detection> {
-        Some(self.most_probable(&self.probabilities(text)?)?.0)
+        Some(self.most_probable(text)?.0)
     }
 
-    /// Give the most probable class of a text with [`Detector::probabilities`]
-    /// `probabilities`, and its probability, `None` iff that is below [`LEAST_PROBABILITY`].
-    fn most_probable(&self, probabilities: &[f32]) -> Option<(Detection, f32)> {
-        let best = highest(probabilities);
+    /// Give the detection of `text` and its probability, `None` iff [`Detector::detect`] is.
+    fn most_probable(&self, text: &str) -> Option<(Detection, f32)> {
+        let probabilities = self.probabilities(text)?;
+        let best = highest(&probabilities);
         (probabilities[best] >= LEAST_PROBABILITY).then(|| (self.model.classes()[best], probabilities[best]))
     }
 

@@ -1,7 +1,7 @@
 //! The embedded model on sentences of every language.
 
 use language_detector::{
-    CANDIDATES_PROBABILITY, CHANGE_COST, Detection, Detector, LEAST_PROBABILITY, Language, Part, Split, detect,
+    CANDIDATES_PROBABILITY, Detection, Detector, LEAST_PROBABILITY, Language, Part, SURE_PROBABILITY, Split, detect,
     languages, shares,
 };
 
@@ -137,23 +137,6 @@ fn a_part_has_the_detection_and_the_highest_probability_of_its_text() {
 }
 
 #[test]
-fn an_uncertain_part_takes_its_neighbours_language_and_certain_ones_keep_theirs() {
-    let detector = Detector::embedded();
-    let text = "Vielen Dank für Ihre schnelle Antwort.\n\
-                Restaurant Bellevue\n\
-                Ok\n\
-                Wir melden uns morgen wieder bei Ihnen.\n\
-                Merci beaucoup pour votre réponse rapide, à demain.";
-    let alone = detector.parts(text, Split::Lines);
-    let [german, french] = [Language::German, Language::French].map(|language| Some(Detection::Language(language)));
-    assert_ne!(alone[1].detection, german);
-    let smoothed = detector.smoothed(alone.clone(), CHANGE_COST);
-    assert_eq!(detections(&smoothed), [german, german, None, german, french]);
-    assert!(smoothed[1].probability < alone[1].probability);
-    assert_eq!(detector.smoothed(alone.clone(), 0.0), alone);
-}
-
-#[test]
 fn languages_are_largest_first() {
     let text = "Die Sitzung findet am Montag im grossen Saal statt.\nLa séance aura lieu lundi.\n\
                 Bitte bringen Sie die Unterlagen mit.";
@@ -161,5 +144,15 @@ fn languages_are_largest_first() {
     let [german, french] = [Language::German, Language::French].map(Detection::Language);
     assert_eq!(found.iter().map(|share| share.detection).collect::<Vec<_>>(), [german, french]);
     assert!((found.iter().map(|share| share.fraction).sum::<f32>() - 1.0).abs() < 1e-6);
+}
+
+#[test]
+fn languages_are_those_of_the_sure_lines() {
+    let text = "Vielen Dank für Ihre schnelle Antwort.\nRestaurant Bellevue\nOk";
+    let parts = Detector::embedded().parts(text, Split::Lines);
+    let german = Some(Detection::Language(Language::German));
+    assert_ne!(parts[1].detection, german);
+    assert!(parts[1].probability < Some(SURE_PROBABILITY));
+    assert_eq!(languages(text).iter().map(|share| Some(share.detection)).collect::<Vec<_>>(), [german]);
     assert_eq!(languages("Hallo Anna\nOk"), []);
 }

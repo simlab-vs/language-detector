@@ -6,8 +6,9 @@
 - Shorter texts get a language only if one is more probable than not. At 12 to 19
   characters it gives the right one for 87 % of the texts, at 3 to 5 characters for 55 %.
   Many of the others are the same in several languages.
-- `languages` finds every language of 97 to 99 % of the texts whose languages are on
-  separate lines, and gives a second language to 2.5 % of the texts that have only one.
+- `languages` finds every language of 96 to 98 % of the texts whose languages are on
+  separate lines, but of only 71 to 84 % if these lines are short. It gives a wrong language
+  for 0.9 % of the texts that have only one.
 
 The data and the test tables are described in [`data.md`](data.md). The commands in the
 [README](../README.md#reproducing) write the full tables, by source and by language, to
@@ -63,62 +64,56 @@ For the same texts, lingua takes about 130 times and langid about 80 times as lo
 
 ## Texts in several languages
 
-**Use `languages`: it splits the text into sentences and chooses the languages of
-neighbouring sentences together.** Emails can have two languages on one line, for example
-when a program puts the whole text on one line. Lines never separate them, sentences do in
-92 % of such texts. Where the languages are on separate lines, both ways find the same, and
-sentences add at most one point of false languages.
-
-Use `Split::Lines` to show the language of each line, or if you know that every line has
-only one language.
+**Use `languages`: it detects the language of each line, and counts the lines whose
+language has a probability of at least 99 %.** Split by sentences instead if a line can have
+several languages, for example when a program puts the whole text on one line: the
+[README](../README.md#texts-in-several-languages) shows how.
 
 The texts are laid out like emails, and made from sentences the model was not trained on.
-The numbers were measured when parts of fewer than 12 characters had no language and every
-other part had one.
 _Found_ is the percentage of the texts in two or three languages for which every language
-is reported. _False_ is the percentage of the texts in one language for which a second one
-is reported.
+is reported. _False_ is the percentage of the texts in one language for which another one
+is reported. Bokmål and Nynorsk count as one language.
 
-| Layout                                | Lines: found | False | Sentences: found | False |
-| ------------------------------------- | -----------: | ----: | ---------------: | ----: |
-| Paragraphs, each on one line          |         99.0 |   0.0 |             99.0 |   0.3 |
-| A long notice at the end              |         99.3 |   0.0 |             99.3 |   0.5 |
-| Lines broken at 72 to 78 characters   |         99.0 |   0.9 |             99.0 |   1.8 |
-| The same, quoted with `>`             |         98.9 |   1.1 |             98.9 |   1.9 |
-| Bullets                               |         98.7 |   0.5 |             98.7 |   0.6 |
-| Short lines, with amounts and numbers |         97.2 |  13.1 |             97.2 |  10.7 |
-| The whole text on one line            |          0.0 |   0.0 |             91.8 |   0.4 |
-| Bilingual lines, `Rechnung / Facture` |         18.7 |   0.1 |             70.5 |   4.2 |
-| **All**                               |         76.4 |   2.0 |             94.3 |   2.5 |
+| Layout                                 | Lines: found | False | Sentences: found | False |
+| -------------------------------------- | -----------: | ----: | ---------------: | ----: |
+| Paragraphs, each on one line           |         96.0 |   0.0 |             96.0 |   0.3 |
+| A long notice at the end               |         98.0 |   0.0 |             98.0 |   0.7 |
+| Lines broken at 72 to 78 characters    |         95.7 |   0.9 |             95.7 |   2.1 |
+| The same, quoted with `>`              |         95.9 |   1.1 |             95.8 |   2.5 |
+| Bullets                                |         96.0 |   0.4 |             96.0 |   0.7 |
+| Short lines, with amounts and numbers  |         84.3 |   3.1 |             84.3 |   3.2 |
+| One short line in the middle of others |         71.0 |   2.7 |             71.0 |   2.7 |
+| The whole text on one line             |          0.0 |   0.0 |             90.5 |   0.5 |
+| Bilingual lines, `Danke. / Merci.`     |         20.9 |   0.1 |             94.8 |   5.3 |
+| Bilingual lines, `Rechnung / Facture`  |          8.4 |   0.2 |              8.4 |   0.2 |
+| **All**                                |         72.6 |   0.9 |             88.2 |   1.8 |
 
-The largest share of `languages` is also the better answer to "what is the main language":
-in texts in several languages it is right for 94 %, `detect` for 82 %. In texts in one
-language both are right.
+Of the three sources of these texts, only one has texts of emails: short templates. It is
+the hardest: all languages are found in 67.1 % of its texts by lines, and in 75.9 % by
+sentences.
+
+The first language of `languages` is also the better answer to "what is the main language"
+of a text in several languages: it is right for 88.9 % of them, `detect` for 83.3 %. For
+texts in one language it is right for 99.2 %, `detect` for 100.0 %, because `languages` is
+empty if no line is sure. Use `detect` then.
 
 ### Why this way
 
-- **Neighbours are chosen together** because each part alone is wrong too often: a long
-  text has many parts, and one wrong part is enough to report a false language. Without
-  this step, 25.6 % of the texts in one language get a second one, instead of 2.5 %. It
-  finds all languages slightly less often, 94.3 % instead of 96.6 %, mostly in bilingual
-  lines. Leaving out the parts the model is not sure of, or a cost for each further
-  language in place of each change, gave about four times as many false languages or more
-  when they found as many of the true ones.
-- **A change of language costs 6** (`CHANGE_COST`). On the development texts, costs from 5 to
-  7 give nearly the same share error, and others a larger one. The table above is of other
-  texts.
-- **A sentence ends at `.`, `!`, `?` or `…` before white space, and at the end of a line.**
-  It also ends after abbreviations such as "z. B.". The rule of the Unicode standard finds
-  the sentences of the treebanks no better (F1 92.9 % against 93.3 %) and gives the same
-  languages, so the library needs no dependency for it.
-
-The alternatives were compared on the same texts, by a program that is not in this
-repository.
+- **Lines, not sentences,** because sentences give a false language twice as often, and find
+  more only where a line has several languages. That was rare in a sample of public emails,
+  which is not in this repository.
+- **Only sure lines count,** because a text has many lines, and one wrong line is enough to
+  report a false language. On the development texts, 13.1 % of the texts in one language get
+  another one if every line counts, and 2.6 % if a line needs 99 % (`SURE_PROBABILITY`). The
+  price is that all languages are found in 72.5 % of the texts instead of 83.5 %. This
+  is the right choice if most texts have one language.
 
 ### Limits
 
-- Two languages in one sentence, or in a line without final punctuation, are read as one
-  part.
+- Two languages in one line are read as one, and by sentences too if no sentence ends
+  between them.
+- A sentence ends at `.`, `!`, `?` or `…` before white space, so also after abbreviations
+  such as "z. B.". It does not end at the Greek question mark `;`.
 - A single word can get a wrong language with a high probability: "Ja" is given as Finnish
   and "Buenos dias", without its accent, as Portuguese.
 - A text with no more letters than digits, such as `Tel. +41 44 555 01 23` or an IBAN, gets no
@@ -126,8 +121,8 @@ repository.
 - Words that mix letters and digits, as in base64, quoted-printable text and identifiers,
   are not read. Undecoded text without digits, such as random letters, can still get a
   language.
-- The texts of the tables are put together from unrelated sentences. The blocks of one
-  language are one to six sentences long, which suits a method that uses the neighbours.
+- The texts of the table are put together from unrelated sentences, and real emails do not
+  have its layouts equally often.
 
 ## The model
 

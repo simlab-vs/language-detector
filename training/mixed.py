@@ -257,33 +257,11 @@ def read_mixed(table: str) -> list[Mixed]:
 SPLITS = ("lines", "sentences")
 """Names of the crate's ``Split`` strategies."""
 
-CHANGE_COST = 6
-"""The crate's ``CHANGE_COST``."""
+SURE_PROBABILITY = 0.99
+"""The crate's ``SURE_PROBABILITY``."""
 
-
-@dataclass(frozen=True)
-class Rule:
-    """Which languages of the parts of a text are reported."""
-
-    cost: int
-    """Cost of a change of language between neighbouring parts, 0 for each part alone."""
-    least: float = 0.0
-    """Least probability of a part that counts."""
-
-    def name(self) -> str:
-        """Give the name in the report."""
-        together = f"change costs {self.cost}" if self.cost else "each part alone"
-        return f"{together}, probability at least {self.least}" if self.least else together
-
-
-COMPARED = (
-    *(Rule(cost) for cost in (0, 2, 3, 4, 5, 6, 7, 8, 10)),
-    *(Rule(0, least) for least in (0.8, 0.9, 0.95, 0.99)),
-)
-"""Rules compared on the development tables."""
-
-REPORTED = (Rule(0), Rule(0, 0.99), Rule(CHANGE_COST))
-"""Rules whose scores on the test tables are reported: each part alone, only sure parts, and the crate's."""
+LEAST_PROBABILITIES = (0.0, 0.8, 0.9, 0.95, SURE_PROBABILITY)
+"""Least probabilities of the parts that count, compared on the development tables."""
 
 
 @dataclass(frozen=True)
@@ -350,15 +328,14 @@ def found_in(row: dict[str, Any], least: float) -> Found:
     return Found(row["detect"], dict(counts))
 
 
-def run(table: str, split: str, rule: Rule, model: str | None) -> list[Found]:
-    """Give what the tools' ``parts`` finds by ``split`` and ``rule`` in each text of ``table``."""
-    output = OUT / "mixed" / f"{table}-{split}-{rule.cost}.jsonl"
+def run(table: str, split: str, model: str | None) -> list[dict[str, Any]]:
+    """Give the lines the tools' ``parts`` writes by ``split`` for the texts of ``table``."""
+    output = OUT / "mixed" / f"{table}-{split}.jsonl"
     output.parent.mkdir(parents=True, exist_ok=True)
     model_file = [] if model is None else [model]
-    arguments = ["parts", split, str(rule.cost), str(MIXED / f"{table}.jsonl"), str(output), *model_file]
-    subprocess.run([str(TOOLS), *arguments], check=True)
+    subprocess.run([str(TOOLS), "parts", split, str(MIXED / f"{table}.jsonl"), str(output), *model_file], check=True)
     with output.open(encoding="utf-8") as stream:
-        return [found_in(json.loads(line), rule.least) for line in stream]
+        return [json.loads(line) for line in stream]
 
 
 @dataclass(frozen=True)
@@ -367,7 +344,7 @@ class Row:
 
     table: str
     split: str
-    rule: Rule
+    least: float
     text: Mixed
     score: Score
 
@@ -379,17 +356,17 @@ def percent(values: Iterable[float]) -> str:
 
 
 def section(title: str, rows: list[Row], key: Callable[[Row], str]) -> list[str]:
-    """Give the Markdown table of the scores of ``rows`` by ``key``, split and rule."""
+    """Give the Markdown table of the scores of ``rows`` by ``key``, split and least probability."""
     lines = [
         f"## {title}",
         "",
-        "| | Split | Rule | Texts | Found | False | Share error | Main language by detect | by largest share |",
-        "| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |",
+        "| | Split | Least | Texts | Found | False | Share error | Main language by detect | by largest share |",
+        "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
     ]
-    cells: dict[tuple[str, str, Rule], list[Score]] = defaultdict(list)
+    cells: dict[tuple[str, str, float], list[Score]] = defaultdict(list)
     for row in rows:
-        cells[key(row), row.split, row.rule].append(row.score)
-    for (name, split, rule), scores in cells.items():
+        cells[key(row), row.split, row.least].append(row.score)
+    for (name, split, least), scores in cells.items():
         columns = [
             percent(one.found for one in scores),
             percent(one.false for one in scores),
@@ -397,18 +374,19 @@ def section(title: str, rows: list[Row], key: Callable[[Row], str]) -> list[str]
             percent(one.detected for one in scores),
             percent(one.largest for one in scores),
         ]
-        lines.append(f"| {name} | {split} | {rule.name()} | {len(scores)} | {' | '.join(columns)} |")
+        lines.append(f"| {name} | {split} | {least} | {len(scores)} | {' | '.join(columns)} |")
     return [*lines, ""]
 
 
-def scored(tables: Iterable[str], rules: Iterable[Rule], model: str | None) -> list[Row]:
-    """Give the scores of the texts of ``tables`` by each of ``SPLITS`` and ``rules``."""
+def scored(tables: Iterable[str], leasts: Iterable[float], model: str | None) -> list[Row]:
+    """Give the scores of the texts of ``tables`` by each of ``SPLITS`` and least probability of ``leasts``."""
     rows = []
     for table in tables:
         texts = read_mixed(table)
-        for split, rule in itertools.product(SPLITS, rules):
-            found = run(table, split, rule, model)
-            rows.extend(Row(table, split, rule, *pair) for pair in zip(texts, map(score, texts, found), strict=True))
+        for split in SPLITS:
+            lines = run(table, split, model)
+            for least, (text, line) in itertools.product(leasts, zip(texts, lines, strict=True)):
+                rows.append(Row(table, split, least, text, score(text, found_in(line, least))))
     return rows
 
 
@@ -429,14 +407,14 @@ def layout_of(row: Row) -> str:
 
 
 def main() -> None:
-    """Score ``COMPARED`` on the development tables and ``REPORTED`` on the test tables, and write ``out/mixed.md``."""
+    """Compare ``LEAST_PROBABILITIES`` on the development tables, score the test tables, and write ``out/mixed.md``."""
     model = sys.argv[1] if len(sys.argv) > 1 else None
     report = ["# Languages of the parts of a text", ""]
-    development = scored([f"dev-{name}" for name in DEVELOPMENT], COMPARED, model)
+    development = scored([f"dev-{name}" for name in DEVELOPMENT], LEAST_PROBABILITIES, model)
     report += section("Development", development, lambda row: "all")
     report += section("Development, by number of languages", development, kind)
     report += section("Development, by layout", development, lambda row: f"{kind(row)}, {layout_of(row)}")
-    rows = scored([f"test-{name}" for name in TEST], REPORTED, model)
+    rows = scored([f"test-{name}" for name in TEST], (0.0, SURE_PROBABILITY), model)
     report += section("Test", rows, kind)
     report += section("Test, by layout", rows, lambda row: f"{kind(row)}, {layout_of(row)}")
     report += section("Test, by source", rows, lambda row: f"{kind(row)}, {row.table}")
