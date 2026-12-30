@@ -140,25 +140,34 @@ impl Detection {
 /// Fewest characters, white space left out, a text needs for its language to be detected.
 pub const SHORTEST_DETECTED: usize = 12;
 
-/// Give the words of `text` that are not URLs, host names starting with `www.` or email
-/// addresses, joined by single spaces: the text the model reads. `None` iff they have fewer
-/// than [`SHORTEST_DETECTED`] characters.
+/// Give the words of `text` that are not URLs, host names starting with `www.`, email
+/// addresses or codes, joined by single spaces: the text the model reads. `None` iff they
+/// have fewer than [`SHORTEST_DETECTED`] characters.
+///
+/// A code is a word of ASCII characters with a letter and a digit, such as an identifier or
+/// a line of base64.
 pub fn cleaned(text: &str) -> Option<String> {
     let words: Vec<&str> = words(text).collect();
     let characters: usize = words.iter().map(|word| word.chars().count()).sum();
     (characters >= SHORTEST_DETECTED).then(|| words.join(" "))
 }
 
-/// Give the words of `text` that are not URLs, host names starting with `www.` or email
-/// addresses, in its order.
+/// Give the words of `text` that [`cleaned`] keeps, in its order.
 fn words(text: &str) -> impl Iterator<Item = &str> {
-    text.split_whitespace().filter(|word| !is_address_like(word))
+    text.split_whitespace().filter(|word| !is_address_like(word) && !is_code(word))
 }
 
 /// True iff `word` is a URL, a host name starting with `www.` or an email address, whose
 /// letters say nothing of the language.
 fn is_address_like(word: &str) -> bool {
     word.contains("://") || word.contains('@') || word.get(..4).is_some_and(|start| start.eq_ignore_ascii_case("www."))
+}
+
+/// True iff `word` is ASCII and has a letter and a digit.
+fn is_code(word: &str) -> bool {
+    word.is_ascii()
+        && word.bytes().any(|byte| byte.is_ascii_digit())
+        && word.bytes().any(|byte| byte.is_ascii_alphabetic())
 }
 
 /// A detector: a model and the cleaning of [`cleaned`].
@@ -241,6 +250,19 @@ mod tests {
             cleaned("Bonjour  https://example.com   à tous les amis").as_deref(),
             Some("Bonjour à tous les amis")
         );
+    }
+
+    #[test]
+    fn codes_are_not_read_and_other_words_with_digits_are() {
+        for line in [
+            "VmllbGVuIERhbmsgZsO8ciBJaHJlIHNjaG5lbGxl",
+            "=D0=91=D0=BE=D0=BB =D1=81=D0=BF=D0=B0",
+            "9f86d081884c7d659a2f",
+        ] {
+            assert_eq!(cleaned(line), None, "{line}");
+        }
+        assert_eq!(cleaned("Zimmer A12 kostet 90 Franken").as_deref(), Some("Zimmer kostet 90 Franken"));
+        assert_eq!(cleaned("2026年12月30日の会議の議題です").as_deref(), Some("2026年12月30日の会議の議題です"));
     }
 
     #[test]

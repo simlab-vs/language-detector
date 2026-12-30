@@ -79,8 +79,7 @@ pub struct Part {
     pub detection: Option<Detection>,
     /// Probability the model gives `detection`, in (0, 1].
     pub probability: Option<f32>,
-    /// Characters, white space left out, of the words that are not URLs, host names or
-    /// email addresses.
+    /// Characters, white space left out, of the words that [`crate::cleaned`] keeps.
     pub characters: usize,
 }
 

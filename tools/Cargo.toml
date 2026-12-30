@@ -3,7 +3,7 @@ name = "language-detector-tools"
 description = "Feature dumps for training and predictions of the language detector and other detectors on test sets"
 version = "0.1.0"
 edition.workspace = true
-rust-version.workspace = true
+rust-version = "1.88"
 license.workspace = true
 publish.workspace = true
 
