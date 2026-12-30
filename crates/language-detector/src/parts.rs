@@ -1,8 +1,10 @@
 //! The language of each line or sentence of a text, for texts in several languages, such as
 //! English and a local language, or German, French and Italian.
 //!
-//! Three steps, each usable alone: [`Split::ranges`] splits a text, [`Detector::part`]
-//! detects the language of a range of it, and [`shares`] sums the parts up.
+//! [`Detector::languages`] gives the languages of a text and their shares. Its steps can be
+//! used alone: [`Split::ranges`] splits a text, [`Detector::part`] detects the language of a
+//! range of it, [`Detector::smoothed`] chooses the languages of neighbouring parts together,
+//! and [`shares`] sums the parts up.
 //!
 //! ```
 //! use language_detector::{Detection, Detector, Language, Split, shares};
@@ -19,7 +21,7 @@ use std::cmp::Reverse;
 use std::collections::BTreeMap;
 use std::ops::Range;
 
-use crate::{Detection, Detector, words};
+use crate::{CHANGE_COST, Detection, Detector, words};
 
 /// Characters that end a sentence when white space follows them.
 const SENTENCE_ENDS: [char; 4] = ['.', '!', '?', '…'];
@@ -75,9 +77,10 @@ fn trimmed(text: &str, range: Range<usize>) -> Option<Range<usize>> {
 pub struct Part {
     /// Byte range in the text.
     pub range: Range<usize>,
-    /// [`Detector::detect`] of the part: `None` iff it is too short or has no letters.
+    /// Language: of the part alone, [`Detector::detect`], or chosen with its neighbours',
+    /// [`Detector::smoothed`]. `None` iff the part is too short or has no letters.
     pub detection: Option<Detection>,
-    /// Probability the model gives `detection`, in (0, 1].
+    /// Probability the model gives `detection` for the part alone, in [0, 1].
     pub probability: Option<f32>,
     /// Characters, white space left out, of the words that [`crate::cleaned`] keeps.
     pub characters: usize,
@@ -95,6 +98,13 @@ pub struct Share {
 }
 
 impl Detector {
+    /// Give the languages of `text` and their shares, largest first: the [`shares`] of its
+    /// sentences, their detections chosen together at [`CHANGE_COST`].
+    pub fn languages(&self, text: &str) -> Vec<Share> {
+        let sentences = self.parts(text, Split::Sentences);
+        shares(&self.smoothed(text, sentences, CHANGE_COST))
+    }
+
     /// Give the parts of `text` by `split` with their languages, in the order of the text.
     ///
     /// Parts without a detection are included.

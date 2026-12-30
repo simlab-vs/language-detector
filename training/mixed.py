@@ -1,28 +1,27 @@
-"""Texts that hold a message in several languages, and the scores of the languages by segment on them.
+"""Texts laid out as the visible text of emails, in one or several languages, and the scores of their parts.
 
-The texts are made from the test segments of the evaluation-only sources ``MIXED_SOURCES``:
-for each combination of ``COMBINATIONS`` and layout of ``LAYOUTS``, a block of one to three
-segments per language, the languages in a random order. ``lines`` puts each block on a
-line of its own, an empty line between blocks; ``paragraph`` joins them in one line. The
-blocks are not translations of each other.
+The texts are made from held-out segments: for each combination of languages of
+``COMBINATIONS`` and layout of ``LAYOUTS``, a block of segments per language, the languages
+in a random order. The blocks are not translations of each other. The development tables,
+from the development segments of training sources (``DEVELOPMENT``), are for choosing
+parameters; the test tables, from the evaluation-only sources (``TEST``), for reporting.
 
 Usage, from ``training/``, after ``pipeline.py held-out`` and building the tools::
 
     uv run python mixed.py [MODEL]   # out/mixed.md, by the embedded model or the model file MODEL
 
 The scores, per text: every language present is among the reported ones (found); a
-language not present, or ``other``, is reported (false); the share error, half the sum
-over languages of the absolute difference between reported and true shares of characters
-(the part of the text attributed to a wrong language); whether ``detect`` gives the
-language with the most characters (dominant); and whether the largest reported share is
-that language (largest). The single-language test tables of the same sources are scored
-too: a text should get its language only.
+language not present, or a wrong ``other``, is reported (false); and the share error, half
+the sum over languages of the absolute difference between reported and true shares of
+characters (the part of the text attributed to a wrong language).
 """
 
+import itertools
 import json
 import random
 import subprocess
 import sys
+import textwrap
 from collections import defaultdict
 from collections.abc import Callable, Iterable
 from dataclasses import asdict, dataclass
@@ -31,7 +30,7 @@ from pathlib import Path
 from corpora import OTHER, TAGS, label
 from features import TOOLS
 from report import merged
-from sets import SHORTEST, TEST_BUCKETS, Split, stable_hash
+from sets import SHORTEST, Split, read_words, stable_hash
 
 HERE = Path(__file__).resolve().parent
 """Directory of the training project."""
@@ -40,55 +39,145 @@ OUT = HERE / "out"
 """Directory of the pipeline's outputs."""
 
 MIXED = OUT / "sets" / "mixed"
-"""Directory of the tables of mixed texts, one per source of ``MIXED_SOURCES``."""
+"""Directory of the tables of mixed texts, ``dev-NAME.jsonl`` and ``test-NAME.jsonl``."""
 
-MIXED_SOURCES = ("ud", "ntrex", "keycloak")
-"""Evaluation-only sources the mixed texts are made from."""
+DEVELOPMENT = {"tatoeba": ("tatoeba",), "thunderbird": ("thunderbird",), "web": ("fineweb-2", "c4")}
+"""Training sources whose development segments make each development table."""
+
+TEST = {"ud": ("ud",), "ntrex": ("ntrex",), "keycloak": ("keycloak",)}
+"""Evaluation-only sources whose segments make each test table."""
+
+SINGLES: tuple[tuple[str, ...], ...] = tuple((tag,) for tag in (*sorted(TAGS.values()), OTHER))
+"""Each language alone, then one language that is none of ``TAGS``."""
 
 COMBINATIONS: tuple[tuple[str, ...], ...] = (
+    *SINGLES,
     *(("en", tag) for tag in sorted(set(TAGS.values()) - {"en"})),
     ("de", "fr"),
     ("de", "it"),
     ("fr", "it"),
     ("de", "fr", "it"),
 )
-"""Combinations of languages of the mixed texts: English and each other language, then Switzerland's."""
+"""Languages of a text: each alone, English and each other language, then Switzerland's."""
 
-LAYOUTS = ("lines", "paragraph")
-"""Layouts of the mixed texts."""
+MIXED_TEXTS = 100
+"""Texts per source, combination and layout."""
 
-MIXED_TEXTS = 200
-"""Mixed texts per source, combination and layout."""
+SINGLE_BLOCKS = 3
+"""Blocks of a text in one language."""
 
-LONGEST_SEGMENT = TEST_BUCKETS[-1][1] - 1
-"""Most characters of a segment of a mixed text."""
+LONGEST_SEGMENT = 300
+"""Most characters of a segment."""
+
+LONGEST_SHORT = 40
+"""Most characters of a segment on a short line."""
+
+NEUTRAL = (
+    "CHF 1'250.00",
+    "Fr. 20.-",
+    "149,90 €",
+    "12.03.2026, 14:30",
+    "+41 22 555 01 23",
+    "Tel. +41 44 555 01 23",
+    "IBAN CH93 0076 2011 6238 5295 7",
+    "ID 2026-00123-AB",
+    "Anna Muster",
+    "Example SA, CH-1204",
+    "https://www.example.com/account?id=2026.",
+    "info@example.com",
+)
+"""Lines of emails that are in no language: amounts, dates, numbers, names and addresses."""
+
+type Blocks = list[list[str]]
+"""Segments of each block of a text, in its order."""
+
+
+def joined(blocks: Blocks, separator: str) -> str:
+    """Give the segments of each block joined by spaces, and the blocks by ``separator``."""
+    return separator.join(" ".join(block) for block in blocks)
+
+
+def wrapped(blocks: Blocks, generator: random.Random) -> str:
+    """Give each block broken into lines of at most 72 to 78 characters, an empty line between blocks."""
+    width = generator.randint(72, 78)
+    return "\n\n".join(
+        textwrap.fill(" ".join(block), width, break_long_words=False, break_on_hyphens=False) for block in blocks
+    )
+
+
+def quoted(blocks: Blocks, generator: random.Random) -> str:
+    """Give the blocks as ``wrapped`` does, the lines after the first block starting with ``>``."""
+    first, *rest = wrapped(blocks, generator).split("\n\n")
+    return "\n\n".join([first, *("> " + block.replace("\n", "\n> ") for block in rest)])
+
+
+def bullets(blocks: Blocks, generator: random.Random) -> str:
+    """Give each segment on a line of its own after a bullet, an empty line between blocks."""
+    bullet = generator.choice("-*•")
+    return "\n\n".join("\n".join(f"{bullet} {segment}" for segment in block) for block in blocks)
+
+
+def short(blocks: Blocks, generator: random.Random) -> str:
+    """Give each segment on a line of its own, followed by a line of ``NEUTRAL``."""
+    return "\n".join(f"{segment}\n{generator.choice(NEUTRAL)}" for block in blocks for segment in block)
+
+
+def bilingual(blocks: Blocks, generator: random.Random) -> str:
+    """Give lines of a segment of each block, separated by slashes."""
+    return "\n".join(" / ".join(block[line] for block in blocks) for line in range(min(map(len, blocks))))
+
+
+@dataclass(frozen=True)
+class Layout:
+    """How the segments of a text are drawn and put together."""
+
+    text: Callable[[Blocks, random.Random], str]
+    longest: int = LONGEST_SEGMENT
+    """Most characters of a segment."""
+    segments: tuple[int, int] = (1, 6)
+    """Fewest and most segments of a block."""
+    last: tuple[int, int] | None = None
+    """Fewest and most segments of the last block, ``segments`` iff ``None``."""
+
+
+LAYOUTS = {
+    "paragraphs": Layout(lambda blocks, generator: joined(blocks, "\n\n")),
+    "notice": Layout(lambda blocks, generator: joined(blocks, "\n\n"), last=(6, 12)),
+    "wrapped": Layout(wrapped),
+    "quoted": Layout(quoted),
+    "bullets": Layout(bullets),
+    "short lines": Layout(short, longest=LONGEST_SHORT),
+    "one line": Layout(lambda blocks, generator: joined(blocks, " ")),
+    "bilingual lines": Layout(bilingual, longest=LONGEST_SHORT, segments=(4, 4)),
+}
+"""Layouts by name: a paragraph per block as one long line; the same with a long last block;
+paragraphs broken by hand; a reply over a quoted message; lists; short lines among amounts,
+dates and addresses; every block in one line; and lines with the same place in each language."""
 
 
 def characters(text: str) -> int:
-    """Give the characters of ``text`` the detector reads, white space left out.
-
-    A word with ``://`` or ``@`` in it, or starting with ``www.``, is left out, as the
-    crate's ``cleaned`` does.
-    """
-    words = text.split()
-    return sum(len(word) for word in words if "://" not in word and "@" not in word and word[:4].lower() != "www.")
+    """Give the characters, white space left out, of the words of ``text`` the detector reads."""
+    return sum(len(word) for word in read_words(text))
 
 
-def pools(parts: Split) -> dict[str, list[str]]:
-    """Give the test segments of each tag of ``parts``, of ``SHORTEST`` to ``LONGEST_SEGMENT`` characters."""
-    found: dict[str, list[str]] = defaultdict(list)
-    for code in sorted(parts.test):
-        tag = label(code)
-        if tag != OTHER:
-            found[tag].extend(
-                text for text in parts.test[code] if characters(text) >= SHORTEST and len(text) <= LONGEST_SEGMENT
-            )
-    return dict(found)
+type Pools = dict[str, dict[str, list[str]]]
+"""Segments of each class of ``corpora.label``, by ISO 639-3 code."""
+
+
+def pools(parts: Iterable[dict[str, list[str]]], longest: int) -> Pools:
+    """Give the segments of ``parts`` of at least ``SHORTEST`` and at most ``longest`` characters."""
+    found: Pools = defaultdict(lambda: defaultdict(list))
+    for part in parts:
+        for code in sorted(part):
+            texts = [text for text in part[code] if len(text) <= longest and characters(text) >= SHORTEST]
+            if texts:
+                found[label(code)][code].extend(texts)
+    return found
 
 
 @dataclass(frozen=True)
 class Mixed:
-    """A text that holds a message in several languages."""
+    """A text and the languages it is in."""
 
     combination: tuple[str, ...]
     layout: str
@@ -97,52 +186,75 @@ class Mixed:
     """Characters of each tag, as ``characters`` counts them."""
 
 
-def mixed(combination: tuple[str, ...], layout: str, pool: dict[str, list[str]], generator: random.Random) -> Mixed:
-    """Give a text of a block of one to three segments of ``pool`` per language of ``combination``.
+def mixed(combination: tuple[str, ...], name: str, pool: Pools, generator: random.Random) -> Mixed:
+    """Give a text of the languages of ``combination`` in the layout ``name``.
 
-    :precondition: ``pool`` has a segment of each language of ``combination``.
+    It has a block per language, ``SINGLE_BLOCKS`` blocks iff ``combination`` is one language.
+
+    :precondition: ``pool`` has segments of each language of ``combination``, of at most the
+        layout's ``longest`` characters.
     """
-    order = list(combination)
+    layout = LAYOUTS[name]
+    code = {tag: generator.choice(sorted(pool[tag])) for tag in combination}
+    order = list(combination) if len(combination) > 1 else list(combination) * SINGLE_BLOCKS
     generator.shuffle(order)
-    blocks = {tag: " ".join(generator.sample(pool[tag], min(len(pool[tag]), generator.randint(1, 3)))) for tag in order}
-    separator = "\n\n" if layout == "lines" else " "
-    text = separator.join(blocks[tag] for tag in order)
-    return Mixed(combination, layout, text, {tag: characters(block) for tag, block in blocks.items()})
+    blocks: Blocks = []
+    shares: dict[str, int] = defaultdict(int)
+    for index, tag in enumerate(order):
+        fewest, most = layout.last if layout.last and index == len(order) - 1 else layout.segments
+        segments = pool[tag][code[tag]]
+        block = generator.sample(segments, min(len(segments), generator.randint(fewest, most)))
+        shares[tag] += sum(characters(segment) for segment in block)
+        blocks.append(block)
+    return Mixed(combination, name, layout.text(blocks, generator), dict(shares))
 
 
-def mixed_texts(name: str, parts: Split) -> list[Mixed]:
-    """Give ``MIXED_TEXTS`` texts of each combination and layout whose languages ``parts`` has."""
-    pool = pools(parts)
+def mixed_texts(table: str, parts: list[dict[str, list[str]]]) -> list[Mixed]:
+    """Give ``MIXED_TEXTS`` texts of each layout and each combination whose languages ``parts`` have."""
+    by_longest = {longest: pools(parts, longest) for longest in {layout.longest for layout in LAYOUTS.values()}}
     made = []
     for combination in COMBINATIONS:
-        if not all(tag in pool for tag in combination):
-            continue
         for layout in LAYOUTS:
-            generator = random.Random(stable_hash("mixed", name, "+".join(combination), layout))
+            pool = by_longest[LAYOUTS[layout].longest]
+            if not all(tag in pool for tag in combination):
+                continue
+            generator = random.Random(stable_hash("mixed", table, "+".join(combination), layout))
             made.extend(mixed(combination, layout, pool, generator) for _ in range(MIXED_TEXTS))
     return made
 
 
 def write_mixed(splits: dict[str, Split]) -> None:
-    """Write the mixed texts of each source of ``MIXED_SOURCES`` as JSON lines to ``MIXED``."""
+    """Write the texts of each table of ``DEVELOPMENT`` and ``TEST`` as JSON lines to ``MIXED``."""
     MIXED.mkdir(parents=True, exist_ok=True)
-    for name in MIXED_SOURCES:
-        texts = mixed_texts(name, splits[name])
-        with (MIXED / f"{name}.jsonl").open("w", encoding="utf-8") as stream:
+    tables = {f"dev-{name}": [splits[source].dev for source in sources] for name, sources in DEVELOPMENT.items()}
+    tables |= {f"test-{name}": [splits[source].test for source in sources] for name, sources in TEST.items()}
+    for table, parts in tables.items():
+        texts = mixed_texts(table, parts)
+        with (MIXED / f"{table}.jsonl").open("w", encoding="utf-8") as stream:
             stream.writelines(json.dumps(asdict(text), ensure_ascii=False) + "\n" for text in texts)
-        print(f"mixed {name}: {len(texts)} texts")
+        print(f"mixed {table}: {len(texts)} texts")
 
 
-def read_mixed(name: str) -> list[Mixed]:
-    """Give the mixed texts of source ``name`` that ``write_mixed`` wrote, in their order."""
-    with (MIXED / f"{name}.jsonl").open(encoding="utf-8") as stream:
+def read_mixed(table: str) -> list[Mixed]:
+    """Give the texts of ``table`` that ``write_mixed`` wrote, in their order."""
+    with (MIXED / f"{table}.jsonl").open(encoding="utf-8") as stream:
         rows = [json.loads(line) for line in stream]
     return [Mixed(tuple(row["combination"]), row["layout"], row["text"], row["shares"]) for row in rows]
 
 
+SPLITS = ("lines", "sentences")
+"""Names of the crate's ``Split`` strategies."""
+
+CHANGE_COST = 6
+"""The crate's ``CHANGE_COST``."""
+
+COSTS = (0, 2, 4, 5, CHANGE_COST, 7, 8, 10)
+"""Costs of a change of language between neighbouring parts compared on the development tables."""
+
+
 @dataclass(frozen=True)
 class Found:
-    """What the tools' ``languages`` gives for a text."""
+    """What the tools' ``parts`` gives for a text."""
 
     detection: str | None
     """Tag of the whole-text detection, ``None`` for no answer."""
@@ -152,7 +264,7 @@ class Found:
 
 @dataclass(frozen=True)
 class Score:
-    """Scores of the languages by segment on one text."""
+    """Scores of the languages found in one text."""
 
     found: bool
     """True iff every language present is reported."""
@@ -160,7 +272,7 @@ class Score:
     """True iff a language not present is reported."""
     error: float
     """Half the sum of the absolute differences between reported and true shares, in [0, 1]."""
-    dominant: bool
+    detected: bool
     """True iff the whole-text detection is the language with the most characters."""
     largest: bool
     """True iff the reported language with the largest share is the language with the most characters."""
@@ -185,135 +297,94 @@ def score(text: Mixed, found: Found) -> Score:
     """
     truth = fractions_of(dict(text.shares))
     reported = fractions_of(found.fractions) if found.fractions else {}
-    error = sum(abs(truth.get(tag, 0.0) - reported.get(tag, 0.0)) for tag in set(truth) | set(reported)) / 2
     largest = max(truth, key=lambda tag: truth[tag])
     return Score(
         found=set(truth) <= set(reported),
         false=bool(set(reported) - set(truth)),
-        error=error,
-        dominant=found.detection is not None and merged(found.detection) == largest,
+        error=sum(abs(truth.get(tag, 0.0) - reported.get(tag, 0.0)) for tag in set(truth) | set(reported)) / 2,
+        detected=found.detection is not None and merged(found.detection) == largest,
         largest=bool(reported) and max(reported, key=lambda tag: reported[tag]) == largest,
     )
 
 
-def run(texts: list[Mixed], name: str, model: str | None) -> list[Found]:
-    """Give what the tools' ``languages`` finds for each of ``texts``, its files named ``name`` in ``out/mixed/``."""
-    directory = OUT / "mixed"
-    directory.mkdir(parents=True, exist_ok=True)
-    source, output = directory / f"{name}.in.jsonl", directory / f"{name}.jsonl"
-    with source.open("w", encoding="utf-8") as stream:
-        stream.writelines(json.dumps({"text": text.text}, ensure_ascii=False) + "\n" for text in texts)
+def run(table: str, split: str, cost: int, model: str | None) -> list[Found]:
+    """Give what the tools' ``parts`` finds by ``split`` at ``cost`` in each text of ``table``."""
+    output = OUT / "mixed" / f"{table}-{split}-{cost}.jsonl"
+    output.parent.mkdir(parents=True, exist_ok=True)
     model_file = [] if model is None else [model]
-    subprocess.run([str(TOOLS), "languages", str(source), str(output), *model_file], check=True)
+    arguments = ["parts", split, str(cost), str(MIXED / f"{table}.jsonl"), str(output), *model_file]
+    subprocess.run([str(TOOLS), *arguments], check=True)
     with output.open(encoding="utf-8") as stream:
         rows = [json.loads(line) for line in stream]
-    return [Found(row["detect"], {tag: fraction for tag, fraction in row["shares"]}) for row in rows]
+    return [Found(row["detect"], dict(row["shares"])) for row in rows]
 
 
-def scored(texts: list[Mixed], name: str, model: str | None) -> list[Score]:
-    """Give the score of each of ``texts``, in their order, running the tools as ``run`` does."""
-    return [score(text, found) for text, found in zip(texts, run(texts, name, model), strict=True)]
+@dataclass(frozen=True)
+class Row:
+    """A text, where it is from, how its languages were found, and its score."""
+
+    table: str
+    split: str
+    cost: int
+    text: Mixed
+    score: Score
 
 
-def summary(scores: list[Score]) -> str:
-    """Give the Markdown cells of ``scores``.
+def percent(values: Iterable[float]) -> str:
+    """Give the mean of ``values``, at least one, in percent with one decimal."""
+    listed = list(values)
+    return f"{100 * sum(listed) / len(listed):.1f}"
 
-    They are the count, the percentages found and false, the share error in points, and the
-    percentages dominant and largest.
-    """
-    count = len(scores)
 
-    def percent(values: Iterable[float]) -> str:
-        return f"{100 * sum(values) / count:.1f}"
-
-    return " | ".join(
-        [
-            str(count),
+def section(title: str, rows: list[Row], key: Callable[[Row], str]) -> list[str]:
+    """Give the Markdown table of the scores of ``rows`` by ``key``, split and cost."""
+    lines = [
+        f"## {title}",
+        "",
+        "| | Split | Cost | Texts | Found | False | Share error | Main language by detect | by largest share |",
+        "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+    ]
+    cells: dict[tuple[str, str, int], list[Score]] = defaultdict(list)
+    for row in rows:
+        cells[key(row), row.split, row.cost].append(row.score)
+    for (name, split, cost), scores in cells.items():
+        columns = [
             percent(one.found for one in scores),
             percent(one.false for one in scores),
             percent(one.error for one in scores),
-            percent(one.dominant for one in scores),
+            percent(one.detected for one in scores),
             percent(one.largest for one in scores),
         ]
-    )
-
-
-def group_of(combination: tuple[str, ...]) -> str:
-    """Give the row a combination counts in: ``en+other`` for English and another language."""
-    return "en+other" if combination[0] == "en" else "+".join(combination)
-
-
-ROWS: tuple[tuple[str, Callable[[str, Mixed], str]], ...] = (
-    ("Combination", lambda source, text: group_of(text.combination)),
-    ("Source", lambda source, text: source),
-    ("Each combination", lambda source, text: "+".join(text.combination)),
-)
-"""Rows of the tables of mixed texts: a heading and the row of a source's text."""
-
-
-def mixed_tables(texts: list[tuple[str, Mixed]], scores: list[Score]) -> list[str]:
-    """Give the Markdown tables of ``texts``, pairs of source and text, by each of ``ROWS`` and layout."""
-    lines: list[str] = ["## Mixed texts", ""]
-    for heading, key in ROWS:
-        lines += [
-            f"| {heading} | Layout | Texts | Found | False | Share error | Dominant by detect | Largest share |",
-            "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |",
-        ]
-        cells: dict[tuple[str, str], list[Score]] = defaultdict(list)
-        for (source, text), one in zip(texts, scores, strict=True):
-            cells[key(source, text), text.layout].append(one)
-        lines += [f"| {row} | {layout} | {summary(found)} |" for (row, layout), found in cells.items()]
-        lines.append("")
-    return lines
-
-
-def single_texts(name: str) -> list[Mixed]:
-    """Give the texts of the single-language test table of source ``name``, layout ``single``."""
-    with (OUT / "sets" / "test" / f"{name}.tsv").open(encoding="utf-8") as stream:
-        pairs = [line.rstrip("\n").split("\t", 1) for line in stream]
-    return [Mixed((label(code),), "single", text, {label(code): max(1, characters(text))}) for code, text in pairs]
-
-
-def bucket_name(text: str) -> str:
-    """Give the bucket of ``TEST_BUCKETS`` of ``text``'s length, as ``low-high`` characters.
-
-    :precondition: the length is in a bucket.
-    """
-    low, high = next((low, high) for low, high in TEST_BUCKETS if low <= len(text) < high)
-    return f"{low}-{high - 1}"
-
-
-def single_table(model: str | None) -> list[str]:
-    """Give the Markdown table of the languages by segment on the single-language test texts."""
-    lines = [
-        "## Single-language texts",
-        "",
-        "| Source | Length | Texts | Its language only | False | Right by detect |",
-        "| --- | --- | ---: | ---: | ---: | ---: |",
-    ]
-    for name in MIXED_SOURCES:
-        texts = single_texts(name)
-        cells: dict[str, list[Score]] = defaultdict(list)
-        for text, one in zip(texts, scored(texts, f"{name}-single", model), strict=True):
-            cells[bucket_name(text.text)].append(one)
-        for bucket, found in cells.items():
-            only = 100 * sum(one.found and not one.false for one in found) / len(found)
-            false = 100 * sum(one.false for one in found) / len(found)
-            right = 100 * sum(one.dominant for one in found) / len(found)
-            lines.append(f"| {name} | {bucket} | {len(found)} | {only:.1f} | {false:.1f} | {right:.1f} |")
+        lines.append(f"| {name} | {split} | {cost} | {len(scores)} | {' | '.join(columns)} |")
     return [*lines, ""]
 
 
+def scored(tables: Iterable[str], costs: Iterable[int], model: str | None) -> list[Row]:
+    """Give the scores of the texts of ``tables`` by each of ``SPLITS`` and ``costs``."""
+    return [
+        Row(table, split, cost, text, score(text, found))
+        for table, split, cost in itertools.product(tables, SPLITS, costs)
+        for text, found in zip(read_mixed(table), run(table, split, cost, model), strict=True)
+    ]
+
+
+def kind(row: Row) -> str:
+    """Give ``one language`` or ``several languages``, as the text of ``row`` has."""
+    return "one language" if len(row.text.combination) == 1 else "several languages"
+
+
 def main() -> None:
-    """Score the languages by segment on the mixed and single-language texts and write ``out/mixed.md``."""
+    """Compare ``COSTS`` on the development tables, score the test tables, and write ``out/mixed.md``."""
     model = sys.argv[1] if len(sys.argv) > 1 else None
-    texts: list[tuple[str, Mixed]] = []
-    scores: list[Score] = []
-    for name in MIXED_SOURCES:
-        source_texts = read_mixed(name)
-        texts += [(name, text) for text in source_texts]
-        scores += scored(source_texts, name, model)
-    report = ["# Languages by segment", "", *mixed_tables(texts, scores), *single_table(model)]
+    report = ["# Languages of the parts of a text", ""]
+    development = scored([f"dev-{name}" for name in DEVELOPMENT], COSTS, model)
+    report += section("Development, by cost", development, lambda row: "all")
+    report += section("Development, by cost and number of languages", development, kind)
+    rows = scored([f"test-{name}" for name in TEST], (0, CHANGE_COST), model)
+    report += section("Test", rows, kind)
+    report += section("Test, by layout", rows, lambda row: f"{kind(row)}, {row.text.layout}")
+    report += section("Test, by source", rows, lambda row: f"{kind(row)}, {row.table}")
+    report += section("Test, by languages", rows, lambda row: "+".join(row.text.combination))
     (OUT / "mixed.md").write_text("\n".join(report), encoding="utf-8")
     print("\n".join(report))
 

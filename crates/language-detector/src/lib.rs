@@ -13,18 +13,20 @@
 //!
 //! [`detect`] gives one class for the whole text. For a text that holds its message in
 //! several languages, such as English and a local language, it is usually the language
-//! with the most text. [`Detector::parts`] gives the language of each line or sentence and
-//! [`shares`] each language's share of the text.
+//! with the most text. [`languages`] gives every language and its share of the text, and
+//! [`Detector::parts`] the language of each line or sentence.
 
 pub mod features;
 pub mod model;
 pub mod parts;
+pub mod smoothing;
 
 use std::sync::LazyLock;
 
 pub use features::FeatureSpace;
 pub use model::{FormatError, Model};
 pub use parts::{Part, Share, Split, shares};
+pub use smoothing::CHANGE_COST;
 
 /// A language the model detects.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -207,8 +209,8 @@ impl Detector {
     ///
     /// The scores are of the whole text. For a text in several languages, the class is
     /// usually the language with the most text, but may be another of them, or
-    /// [`Detection::Other`] when no language has most of the text. [`Detector::parts`] gives
-    /// the language of each part.
+    /// [`Detection::Other`] when no language has most of the text. [`Detector::languages`]
+    /// gives every language, the one with the most text first.
     pub fn detect(&self, text: &str) -> Option<Detection> {
         Some(self.most_probable(text)?.0)
     }
@@ -233,9 +235,19 @@ impl Detector {
     }
 }
 
+/// Give the index of the highest of `values`, the first of equal ones.
+fn highest(values: &[f32]) -> usize {
+    (0..values.len()).fold(0, |best, index| if values[index] > values[best] { index } else { best })
+}
+
 /// Give the language of `text` by the embedded model: [`Detector::detect`].
 pub fn detect(text: &str) -> Option<Detection> {
     Detector::embedded().detect(text)
+}
+
+/// Give the languages of `text` by the embedded model: [`Detector::languages`].
+pub fn languages(text: &str) -> Vec<Share> {
+    Detector::embedded().languages(text)
 }
 
 #[cfg(test)]

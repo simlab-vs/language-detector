@@ -1,6 +1,6 @@
 //! The embedded model on sentences of every language.
 
-use language_detector::{Detection, Detector, Language, Part, Split, detect, shares};
+use language_detector::{CHANGE_COST, Detection, Detector, Language, Part, Split, detect, languages, shares};
 
 #[test]
 fn every_language_is_detected_in_short_sentences() {
@@ -97,4 +97,32 @@ fn a_part_has_the_detection_and_the_highest_probability_of_its_text() {
     let probabilities = detector.probabilities(&text[27..]).expect("a long enough text");
     assert_eq!(part.probability, probabilities.into_iter().reduce(f32::max));
     assert_eq!(detector.part(text, 0..26).characters, "Hallo".len());
+}
+
+#[test]
+fn an_uncertain_part_takes_its_neighbours_language_and_certain_ones_keep_theirs() {
+    let detector = Detector::embedded();
+    let text = "Vielen Dank für Ihre schnelle Antwort.\n\
+                Hotel Continental Lausanne\n\
+                Ok\n\
+                Wir melden uns morgen wieder bei Ihnen.\n\
+                Merci beaucoup pour votre réponse rapide, à demain.";
+    let alone = detector.parts(text, Split::Lines);
+    let [german, french] = [Language::German, Language::French].map(|language| Some(Detection::Language(language)));
+    assert_ne!(alone[1].detection, german);
+    let smoothed = detector.smoothed(text, alone.clone(), CHANGE_COST);
+    assert_eq!(detections(&smoothed), [german, german, None, german, french]);
+    assert!(smoothed[1].probability < alone[1].probability);
+    assert_eq!(detector.smoothed(text, alone.clone(), 0.0), alone);
+}
+
+#[test]
+fn languages_are_largest_first() {
+    let text = "Die Sitzung findet am Montag im grossen Saal statt. La séance aura lieu lundi.\n\
+                Bitte bringen Sie die Unterlagen mit.";
+    let found = languages(text);
+    let [german, french] = [Language::German, Language::French].map(Detection::Language);
+    assert_eq!(found.iter().map(|share| share.detection).collect::<Vec<_>>(), [german, french]);
+    assert!((found.iter().map(|share| share.fraction).sum::<f32>() - 1.0).abs() < 1e-6);
+    assert_eq!(languages("Hallo Anna\nOk"), []);
 }

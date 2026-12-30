@@ -6,6 +6,7 @@ from sets import (
     compose,
     fragments,
     normalised,
+    read_words,
     split,
     split_of,
     stable_hash,
@@ -70,3 +71,8 @@ def test_helpers():
     assert stable_hash("a", "b") == stable_hash("a", "b") != stable_hash("ab")
     assert normalised("Hello, World!") == normalised("hello world")
     assert without_accents("Ça été ά ő") == "Ca ete α o"
+
+
+def test_addresses_and_codes_are_not_read():
+    text = "Bonjour https://example.com anna@example.com WWW.example.org CH93 =C3=A9t=C3=A9 2026 été90 ami"
+    assert read_words(text) == ["Bonjour", "2026", "été90", "ami"]

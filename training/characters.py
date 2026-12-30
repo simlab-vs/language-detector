@@ -15,6 +15,7 @@ import torch
 from torch import nn
 
 from models import Training, balanced
+from sets import SHORTEST, read_words
 
 BUCKETS = 8192
 """Embeddings of characters, hashed by code point."""
@@ -22,17 +23,14 @@ BUCKETS = 8192
 LONGEST = 256
 """Characters of a text the network reads, from its start."""
 
-SHORTEST_DETECTED = 12
-"""The crate's ``SHORTEST_DETECTED``."""
-
 
 def cleaned(text: str) -> str | None:
     """Give the words of ``text`` the crate reads, joined by spaces, as its ``cleaned``.
 
-    ``None`` iff they have fewer than ``SHORTEST_DETECTED`` characters.
+    ``None`` iff they have fewer than ``SHORTEST`` characters.
     """
-    words = [word for word in text.split() if "://" not in word and "@" not in word and word[:4].lower() != "www."]
-    return " ".join(words) if sum(len(word) for word in words) >= SHORTEST_DETECTED else None
+    words = read_words(text)
+    return " ".join(words) if sum(len(word) for word in words) >= SHORTEST else None
 
 
 def encoded(texts: list[str]) -> torch.Tensor:

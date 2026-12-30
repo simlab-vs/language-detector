@@ -14,6 +14,7 @@ Tables are lines ``language<TAB>text``, the language as ISO 639-3.
 
 import hashlib
 import random
+import re
 import unicodedata
 from collections import defaultdict
 from collections.abc import Iterable, Iterator
@@ -28,6 +29,18 @@ TEST_BUCKETS = ((12, 20), (20, 50), (50, 100), (100, 301))
 
 SHORTEST = 12
 """Fewest characters, white space left out, of a fragment: the detector's ``SHORTEST_DETECTED``."""
+
+
+ADDRESS = re.compile(r"://|@|^www\.", re.IGNORECASE)
+"""Found in the words that are URLs, host names or email addresses."""
+
+CODE = re.compile(r"(?=.*[0-9])(?=.*[a-zA-Z])[\x00-\x7f]+")
+"""Words of ASCII characters with a letter and a digit."""
+
+
+def read_words(text: str) -> list[str]:
+    """Give the words of ``text`` that the crate's ``cleaned`` keeps, in its order."""
+    return [word for word in text.split() if not (ADDRESS.search(word) or CODE.fullmatch(word))]
 
 
 @dataclass(frozen=True)
