@@ -3,7 +3,7 @@
 `page/` is a web page that colours each line or sentence of a text by its language while
 you type, and shows the share of each language. The detector runs in the browser as a
 WebAssembly module, so the text stays there. It is published at
-<https://simlab-vs.github.io/language-detector/> on every push to `main`.
+<https://simlab-vs.ch/language-detector/> on every push to `main`.
 
 Requirements: the Rust toolchain of `rust-toolchain.toml`, and
 

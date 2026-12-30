@@ -4,7 +4,7 @@ Detects the language of short texts, such as email subjects and lines, in the 13
 languages of Infomaniak's mail apps (da, de, el, en, es, fi, fr, it, nb, nl, pl,
 pt, sv) and Norwegian Nynorsk, or tells that a text is in another language.
 
-Try it in your browser: <https://simlab-vs.github.io/language-detector/>
+Try it in your browser: <https://simlab-vs.ch/language-detector/>
 
 The embedded model is a linear model over 2^18 hashed character n-grams and words,
 trained by the recipe `training/recipes/linear-18-clean.toml`. It has 3.9 MB and reads a
