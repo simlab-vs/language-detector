@@ -5,8 +5,9 @@ languages of Infomaniak's mail apps (da, de, el, en, es, fi, fr, it, nb, nl, pl,
 pt, sv) and Norwegian Nynorsk, or tells that a text is in another language.
 
 The embedded model is a linear model over 2^18 hashed character n-grams and words,
-trained by the recipe `training/recipes/linear-18-clean.toml`: 3.9 MB, a median of
-3.4 µs per text on one CPU thread, no dependencies.
+trained by the recipe `training/recipes/linear-18-clean.toml`. It has 3.9 MB and reads a
+short text in a few microseconds on one CPU thread. The library has no dependencies and
+needs Rust 1.85.
 
 ```rust
 use language_detector::{detect, Detection, Language};
@@ -21,27 +22,39 @@ Results and decisions are in [`docs/`](docs): the data and its licences in
 
 Emails often hold their message in two or more languages, such as English and a local
 language, or German, French and Italian in Switzerland. `detect` gives one answer for
-the whole text: usually the language with the most text, but for a text of several
-languages of similar shares it may give another of them, or `other`. Callers who need
-every language should use `languages`, which gives the language of each line, or of
-each sentence of a long line, as byte ranges, and each language's share of the
-characters, largest first:
+the whole text, usually the language with the most text. `languages` gives every
+language and its share of the text, largest first:
 
 ```rust
 use language_detector::languages;
 
-let found = languages("Die Sitzung findet am Montag statt.\n\nLa séance aura lieu lundi.");
-for share in &found.shares {
+for share in languages("Die Sitzung findet am Montag statt. La séance aura lieu lundi.") {
     println!("{}: {:.0} %", share.detection.tag(), 100.0 * share.fraction);
 }
 ```
 
-Segments too short to detect are left out, and a short segment of uncertain language
-takes its neighbours'. On held-out texts of two or three languages on separate lines,
-`languages` finds every language of 99 % of the texts and reports a language that is not
-there in 1 to 2 %; in one paragraph it finds every language of 81 to 90 %, because it
-splits a paragraph only at the ends of sentences
-([`docs/results.md`](docs/results.md#texts-in-several-languages)).
+Its steps can also be used alone, for example to show the language of each line:
+
+```rust
+use language_detector::{CHANGE_COST, Detector, Split, shares};
+
+let detector = Detector::embedded();
+let text = "Die Sitzung findet am Montag statt.\nLa séance aura lieu lundi.\nOk";
+let alone = detector.parts(text, Split::Lines);
+let together = detector.smoothed(text, alone, CHANGE_COST);
+let shares = shares(&together);
+```
+
+1. `parts` splits the text by `Split::Lines` or `Split::Sentences` and detects the
+   language of each part alone. A part has its byte range, its language, and the
+   probability the model gives that language. A part too short to detect has no language.
+   `part` does the same for a range of your own.
+2. `smoothed`, optional, chooses the languages of neighbouring parts together, so that an
+   uncertain part takes its neighbours' language.
+3. `shares` sums the parts up.
+
+`languages` splits by sentences and smooths. How often it is right, and when lines are
+the better choice, is in [`docs/results.md`](docs/results.md#texts-in-several-languages).
 
 ## Layout
 
@@ -58,7 +71,7 @@ splits a paragraph only at the ends of sentences
 through ONNX Runtime, on CUDA (`network-cuda:NAME`) or the CPU (`network-cpu:NAME`).
 The CUDA provider needs the CUDA 13 runtime, cuBLAS, cuRAND and cuDNN 9 on the library
 path, for example from the `nvidia-*` Python wheels. No network ships: the linear model
-is more accurate on the held-out texts and about 100 times faster
+is more accurate on the held-out texts and much faster
 ([`docs/results.md`](docs/results.md)).
 
 ## Reproducing
@@ -77,14 +90,15 @@ for table in out/sets/test/*.tsv; do      # predictions of the other detectors
   ../target/release/language-detector-tools predict own,lingua-22,langid,whatlang "$table" "out/predictions/$(basename "$table")"
 done
 uv run python report.py own lingua-22 langid run:linear-18-clean   # out/report.md
-uv run python mixed.py                    # languages by segment on the mixed tables: out/mixed.md
+uv run python mixed.py                    # languages of the parts of email-like texts: out/mixed.md
 ```
 
 A run writes `model.bin` for a linear model, `model.onnx` for a character network, and
 its predictions on every test table. `language-detector-tools predict model:NAME` reads
 a `model.bin` as the crate does, `network-cuda:NAME` and `network-cpu:NAME` a
 `model.onnx`, and `speed` times them. `models/language.bin` is the `model.bin` of
-`linear-18-clean`.
+`linear-18-clean`, trained on texts whose codes, such as `A4`, were read. The crate now
+skips them, so a new run gives a slightly different file.
 
 The splits depend only on the pinned files, and each recipe fixes its seed. A GPU run
 is reproducible up to the nondeterminism of CUDA kernels.

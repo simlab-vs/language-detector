@@ -24,13 +24,26 @@ bucket. A text joins shuffled segments up to a length drawn in the bucket, or ta
 window of words from a longer segment. `ud` and `ntrex` also have tables in upper case
 and without accents.
 
-The mixed tables (`out/sets/mixed/`) hold texts in several languages, made from the
-test segments of `ud`, `ntrex` and `keycloak`: English with each other language, and
-German, French and Italian in pairs and all three, 200 texts per source, combination and
-layout. Each language gets a block of one to three segments, in a random order of the
-languages; the blocks are on lines of their own with an empty line between them, or in
-one paragraph. The blocks are not translations of each other, and Keycloak has no
-Nynorsk.
+The mixed tables (`out/sets/mixed/`) hold texts laid out as the visible text of emails,
+100 per layout and choice of languages: each language alone, English with each other
+language, and German, French and Italian in pairs and all three. Each language gets a
+block of one to six segments, in a random order; a text in one language has three blocks
+of it. The blocks are not translations of each other. The layouts are:
+
+| Layout          | What                                                                                                         |
+| --------------- | ------------------------------------------------------------------------------------------------------------ |
+| paragraphs      | Each block is one long line, with an empty line between blocks                                               |
+| notice          | The same, and the last block is long: 6 to 12 segments                                                       |
+| wrapped         | Each block is broken into lines of at most 72 to 78 characters                                               |
+| quoted          | The same, and the lines after the first block start with `>`                                                 |
+| bullets         | Each segment is a line of its own after a bullet                                                             |
+| short lines     | Each segment has at most 40 characters and is followed by a line such as an amount, a date or a phone number |
+| one line        | The whole text is one line                                                                                   |
+| bilingual lines | Each line has a segment of at most 40 characters of each language, separated by slashes                      |
+
+The `dev-` tables are made from development segments of Tatoeba, Thunderbird, and
+FineWeb-2 with C4, and are for choosing parameters. The `test-` tables are made from
+`ud`, `ntrex` and `keycloak`, and are for reporting. Keycloak has no Nynorsk.
 
 ## Sources
 
