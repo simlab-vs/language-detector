@@ -3,13 +3,14 @@ name: Pages
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 
 permissions: {}
 
 concurrency:
-  group: pages
-  cancel-in-progress: false
+  group: pages-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
@@ -20,13 +21,32 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: cargo install wasm-bindgen-cli --version 0.2.131 --locked
+      - run: cargo test --workspace --locked
+      - name: Install wasm-bindgen
+        working-directory: ${{ runner.temp }}
+        env:
+          VERSION: 0.2.131
+          CHECKSUM: 98086fb6ceb07d67906c476c7d1ea86fa1a0c6b8ccf5d1023acdaf7088fec862
+        run: |
+          name="wasm-bindgen-$VERSION-x86_64-unknown-linux-musl"
+          curl --fail --silent --show-error --location --remote-name \
+            "https://github.com/wasm-bindgen/wasm-bindgen/releases/download/$VERSION/$name.tar.gz"
+          echo "$CHECKSUM  $name.tar.gz" | sha256sum --check
+          tar --extract --gzip --file "$name.tar.gz"
+          echo "$PWD/$name" >> "$GITHUB_PATH"
       - run: web/build.sh
+      - name: Test the page
+        run: |
+          pipx install uv==0.13.7
+          uvx playwright@1.66.0 install --with-deps chromium firefox webkit
+          uv run web/page_test.py
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        if: github.ref == 'refs/heads/main'
         with:
           path: web/page
 
   deploy:
+    if: github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-24.04
     permissions:
