@@ -1,8 +1,8 @@
 # language-detector
 
-Detects the language of short texts, such as email subjects and lines, in the 13
-languages of Infomaniak's mail apps (da, de, el, en, es, fi, fr, it, nb, nl, pl,
-pt, sv) and Norwegian Nynorsk, or tells that a text is in another language.
+Detects the language of short texts, such as email subjects and lines, in 13 European
+languages (da, de, el, en, es, fi, fr, it, nb, nl, pl, pt, sv) and Norwegian Nynorsk,
+or tells that a text is in another language.
 
 Try it in your browser: <https://simlab-vs.ch/language-detector/>
 
