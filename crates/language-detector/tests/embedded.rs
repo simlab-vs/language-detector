@@ -1,6 +1,9 @@
 //! The embedded model on sentences of every language.
 
-use language_detector::{CHANGE_COST, Detection, Detector, Language, Part, Split, detect, languages, shares};
+use language_detector::{
+    CANDIDATES_PROBABILITY, CHANGE_COST, Detection, Detector, LEAST_PROBABILITY, Language, Part, Split, detect,
+    languages, shares,
+};
 
 #[test]
 fn every_language_is_detected_in_short_sentences() {
@@ -36,8 +39,42 @@ fn other_languages_are_other() {
 }
 
 #[test]
-fn short_texts_addresses_and_texts_without_letters_give_none() {
-    assert_eq!(detect("Hallo Anna"), None);
+fn short_texts_of_one_language_are_detected() {
+    let texts = [
+        ("Guten Morgen", Language::German),
+        ("Ευχαριστώ", Language::Greek),
+        ("Kiitos", Language::Finnish),
+        ("Merci beaucoup", Language::French),
+        ("Grazie mille", Language::Italian),
+        ("Tack så mycket", Language::Swedish),
+    ];
+    for (text, language) in texts {
+        assert_eq!(detect(text), Some(Detection::Language(language)), "{text}");
+    }
+}
+
+#[test]
+fn texts_of_several_languages_have_no_detection_but_candidates() {
+    let detector = Detector::embedded();
+    for text in ["Hotel", "Hej", "OK"] {
+        assert_eq!(detect(text), None, "{text}");
+        let candidates = detector.candidates(text);
+        assert!(candidates[0].1 < LEAST_PROBABILITY, "{text}: {candidates:?}");
+        assert!(candidates.windows(2).all(|pair| pair[0].1 >= pair[1].1), "{text}: {candidates:?}");
+        let together: f32 = candidates.iter().map(|(_, probability)| probability).sum();
+        let last = candidates.last().expect("a candidate").1;
+        assert!(
+            together >= CANDIDATES_PROBABILITY && together - last < CANDIDATES_PROBABILITY,
+            "{text}: {candidates:?}"
+        );
+    }
+    assert_eq!(detector.candidates("Guten Morgen")[0].0, Detection::Language(Language::German));
+    assert_eq!(detector.candidates("CHF 1'250.00"), []);
+}
+
+#[test]
+fn addresses_and_texts_of_mostly_digits_give_none() {
+    assert_eq!(detect("IBAN CH93 0076 2011 6238 5295 7"), None);
     assert_eq!(detect("https://example.com/a/very/long/path anna@example.com www.example.org"), None);
     assert_eq!(detect("1234 5678 9012 3456 +41 22 000 00 00"), None);
 }
@@ -103,7 +140,7 @@ fn a_part_has_the_detection_and_the_highest_probability_of_its_text() {
 fn an_uncertain_part_takes_its_neighbours_language_and_certain_ones_keep_theirs() {
     let detector = Detector::embedded();
     let text = "Vielen Dank für Ihre schnelle Antwort.\n\
-                Hotel Continental Lausanne\n\
+                Restaurant Bellevue\n\
                 Ok\n\
                 Wir melden uns morgen wieder bei Ihnen.\n\
                 Merci beaucoup pour votre réponse rapide, à demain.";

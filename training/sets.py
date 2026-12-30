@@ -28,7 +28,7 @@ TEST_BUCKETS = ((12, 20), (20, 50), (50, 100), (100, 301))
 """Length buckets of held-out texts, in characters: lower bound inclusive, upper bound exclusive."""
 
 SHORTEST = 12
-"""Fewest characters, white space left out, of a fragment: the detector's ``SHORTEST_DETECTED``."""
+"""Fewest characters, white space left out, of a fragment."""
 
 
 ADDRESS = re.compile(r"://|@|^www\.", re.IGNORECASE)

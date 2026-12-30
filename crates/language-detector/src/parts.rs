@@ -9,7 +9,7 @@
 //! ```
 //! use language_detector::{Detection, Detector, Language, Split, shares};
 //!
-//! let text = "Vielen Dank für Ihre schnelle Antwort.\nMerci beaucoup pour votre réponse.\nOk!";
+//! let text = "Vielen Dank für Ihre schnelle Antwort.\nMerci beaucoup pour votre réponse.\nHotel";
 //! let parts = Detector::embedded().parts(text, Split::Lines);
 //! assert_eq!(&text[parts[1].range.clone()], "Merci beaucoup pour votre réponse.");
 //! assert_eq!(parts[1].detection, Some(Detection::Language(Language::French)));
@@ -78,9 +78,10 @@ pub struct Part {
     /// Byte range in the text.
     pub range: Range<usize>,
     /// Language: of the part alone, [`Detector::detect`], or chosen with its neighbours',
-    /// [`Detector::smoothed`]. `None` iff the part is too short or has no letters.
+    /// [`Detector::smoothed`]. `None` iff the part alone has none, for
+    /// example because it could be in several languages: [`Detector::candidates`] gives them.
     pub detection: Option<Detection>,
-    /// Probability the model gives `detection` for the part alone, in [0, 1].
+    /// Probability of `detection` for the part alone, in [0, 1].
     pub probability: Option<f32>,
     /// Characters, white space left out, of the words that [`crate::cleaned`] keeps.
     pub characters: usize,

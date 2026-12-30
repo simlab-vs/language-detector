@@ -25,7 +25,7 @@ LONGEST = 256
 
 
 def cleaned(text: str) -> str | None:
-    """Give the words of ``text`` the crate reads, joined by spaces, as its ``cleaned``.
+    """Give the words of ``text`` the crate reads, joined by spaces.
 
     ``None`` iff they have fewer than ``SHORTEST`` characters.
     """

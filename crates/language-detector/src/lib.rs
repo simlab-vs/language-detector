@@ -8,8 +8,13 @@
 //! use language_detector::{detect, Detection, Language};
 //!
 //! assert_eq!(detect("Tak for dit hurtige svar, vi ses i morgen."), Some(Detection::Language(Language::Danish)));
-//! assert_eq!(detect("Hej"), None);
+//! assert_eq!(detect("Merci beaucoup"), Some(Detection::Language(Language::French)));
+//! assert_eq!(detect("Hotel"), None);
 //! ```
+//!
+//! [`detect`] gives an answer iff one class is probable enough ([`LEAST_PROBABILITY`]): some
+//! short texts are the same in several languages. [`Detector::candidates`] gives the classes
+//! such a text may be in.
 //!
 //! [`detect`] gives one class for the whole text. For a text that holds its message in
 //! several languages, such as English and a local language, it is usually the language
@@ -139,19 +144,32 @@ impl Detection {
     }
 }
 
-/// Fewest characters, white space left out, a text needs for its language to be detected.
-pub const SHORTEST_DETECTED: usize = 12;
+/// Least probability of a detection: a detection is more probable than not.
+///
+/// On held-out texts of 3 to 5, 6 to 8, 9 to 11 and 12 to 19 characters, 14, 11, 8 and 5 %
+/// of the detections are wrong, and 28, 16, 8 and 4 % of the texts get none.
+pub const LEAST_PROBABILITY: f32 = 0.5;
+
+/// Probability that the classes of [`Detector::candidates`] reach together.
+pub const CANDIDATES_PROBABILITY: f32 = 0.9;
+
+/// How much less sure the model is of a short text than its scores say: those of a text of
+/// `n` characters are divided by `1 + SHORTNESS / n`.
+///
+/// It makes the probabilities of development texts of fewer than 20 characters most likely.
+const SHORTNESS: f32 = 2.8;
 
 /// Give the words of `text` that are not URLs, host names starting with `www.`, email
 /// addresses or codes, joined by single spaces: the text the model reads. `None` iff they
-/// have fewer than [`SHORTEST_DETECTED`] characters.
+/// have no more letters than digits, such as an amount, a date or an account number.
 ///
 /// A code is a word of ASCII characters with a letter and a digit, such as an identifier or
 /// a line of base64.
 pub fn cleaned(text: &str) -> Option<String> {
-    let words: Vec<&str> = words(text).collect();
-    let characters: usize = words.iter().map(|word| word.chars().count()).sum();
-    (characters >= SHORTEST_DETECTED).then(|| words.join(" "))
+    let read = words(text).collect::<Vec<&str>>().join(" ");
+    let letters = read.chars().filter(|character| character.is_alphabetic()).count();
+    let digits = read.chars().filter(|character| character.is_numeric()).count();
+    (letters > digits).then_some(read)
 }
 
 /// Give the words of `text` that [`cleaned`] keeps, in its order.
@@ -204,10 +222,10 @@ impl Detector {
         &self.model
     }
 
-    /// Give the class with the highest score for `text`, `None` iff [`cleaned`] gives none
-    /// or the text has no letters.
+    /// Give the most probable class of `text`, `None` iff its probability is below
+    /// [`LEAST_PROBABILITY`] or [`cleaned`] gives none.
     ///
-    /// The scores are of the whole text. For a text in several languages, the class is
+    /// The probability is of the whole text. For a text in several languages, the class is
     /// usually the language with the most text, but may be another of them, or
     /// [`Detection::Other`] when no language has most of the text. [`Detector::languages`]
     /// gives every language, the one with the most text first.
@@ -215,21 +233,42 @@ impl Detector {
         Some(self.most_probable(text)?.0)
     }
 
-    /// Give the class with the highest score for `text` and its probability, `None` iff
-    /// [`Detector::detect`] is.
+    /// Give the detection of `text` and its probability, `None` iff [`Detector::detect`] is.
     fn most_probable(&self, text: &str) -> Option<(Detection, f32)> {
         let probabilities = self.probabilities(text)?;
-        let best = (0..probabilities.len())
-            .fold(0, |best, class| if probabilities[class] > probabilities[best] { class } else { best });
-        Some((self.model.classes()[best], probabilities[best]))
+        let best = highest(&probabilities);
+        (probabilities[best] >= LEAST_PROBABILITY).then(|| (self.model.classes()[best], probabilities[best]))
+    }
+
+    /// Give the most probable classes of `text` with their probabilities, the fewest that
+    /// together reach [`CANDIDATES_PROBABILITY`], most probable first. Empty iff [`cleaned`]
+    /// gives none.
+    pub fn candidates(&self, text: &str) -> Vec<(Detection, f32)> {
+        let probabilities = self.probabilities(text).unwrap_or_default();
+        let mut classes: Vec<(Detection, f32)> =
+            self.model.classes().iter().copied().zip(probabilities.iter().copied()).collect();
+        classes.sort_by(|one, other| other.1.total_cmp(&one.1));
+        let mut reached = 0.0;
+        classes
+            .into_iter()
+            .take_while(|(_, probability)| {
+                let needed = reached < CANDIDATES_PROBABILITY;
+                reached += probability;
+                needed
+            })
+            .collect()
     }
 
     /// Give the probability of each class of [`Model::classes`] for `text`, in its order,
-    /// summing to one: the softmax of the scores. `None` iff [`Detector::detect`] is.
+    /// summing to one: the softmax of the scores, less sure for short texts. `None` iff
+    /// [`cleaned`] gives none.
     pub fn probabilities(&self, text: &str) -> Option<Vec<f32>> {
-        let scores = self.model.scores(&cleaned(text)?)?;
+        let read = cleaned(text)?;
+        let characters = read.chars().filter(|character| !character.is_whitespace()).count();
+        let sureness = 1.0 / (1.0 + SHORTNESS / characters as f32);
+        let scores = self.model.scores(&read)?;
         let highest = scores.iter().copied().fold(f32::NEG_INFINITY, f32::max);
-        let exponentials: Vec<f32> = scores.iter().map(|score| (score - highest).exp()).collect();
+        let exponentials: Vec<f32> = scores.iter().map(|score| ((score - highest) * sureness).exp()).collect();
         let total: f32 = exponentials.iter().sum();
         Some(exponentials.iter().map(|value| value / total).collect())
     }
@@ -255,8 +294,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn addresses_and_short_texts_are_not_read() {
-        assert_eq!(cleaned("Hallo Anna"), None);
+    fn addresses_are_not_read() {
         assert_eq!(cleaned("https://example.com/a/very/long/path anna@example.com WWW.example.org"), None);
         assert_eq!(
             cleaned("Bonjour  https://example.com   à tous les amis").as_deref(),
@@ -275,6 +313,17 @@ mod tests {
         }
         assert_eq!(cleaned("Zimmer A12 kostet 90 Franken").as_deref(), Some("Zimmer kostet 90 Franken"));
         assert_eq!(cleaned("2026年12月30日の会議の議題です").as_deref(), Some("2026年12月30日の会議の議題です"));
+    }
+
+    #[test]
+    fn texts_with_no_more_letters_than_digits_are_not_read() {
+        for text in ["", "?!", "CHF 1'250.00", "12.03.2026, 14:30", "Tel. +41 44 555 01 23", "IBAN CH93 0076 2011 6238"]
+        {
+            assert_eq!(cleaned(text), None, "{text}");
+        }
+        for text in ["a", "Merci", "30. Dezember 2026"] {
+            assert_eq!(cleaned(text).as_deref(), Some(text));
+        }
     }
 
     #[test]

@@ -23,6 +23,7 @@ impl Detector {
     pub fn smoothed(&self, text: &str, mut parts: Vec<Part>, cost: f32) -> Vec<Part> {
         let (mut detected, probabilities): (Vec<&mut Part>, Vec<Vec<f32>>) = parts
             .iter_mut()
+            .filter(|part| part.detection.is_some())
             .filter_map(|part| self.probabilities(&text[part.range.clone()]).map(|probabilities| (part, probabilities)))
             .unzip();
         for (index, class) in most_probable_sequence(&probabilities, cost).into_iter().enumerate() {

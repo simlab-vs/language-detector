@@ -17,6 +17,10 @@ use language_detector::{detect, Detection, Language};
 assert_eq!(detect("Tak for dit hurtige svar, vi ses i morgen."), Some(Detection::Language(Language::Danish)));
 ```
 
+A text of any length gets a language if one is more probable than not. Some short texts
+are the same in several languages, such as "Hotel": `detect` gives `None` for them, and
+`Detector::candidates` the languages they may be in, with their probabilities.
+
 Results and decisions are in [`docs/`](docs): the data and its licences in
 [`docs/data.md`](docs/data.md), the evaluation in [`docs/results.md`](docs/results.md).
 
@@ -49,7 +53,7 @@ let shares = shares(&together);
 
 1. `parts` splits the text by `Split::Lines` or `Split::Sentences` and detects the
    language of each part alone. A part has its byte range, its language, and the
-   probability the model gives that language. A part too short to detect has no language.
+   probability the model gives that language. A part has no language if none is probable enough.
    `part` does the same for a range of your own.
 2. `smoothed`, optional, chooses the languages of neighbouring parts together, so that an
    uncertain part takes its neighbours' language.
