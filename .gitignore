@@ -3,3 +3,4 @@ target/
 /training/out/
 .venv/
 __pycache__/
+/web/page/detector/

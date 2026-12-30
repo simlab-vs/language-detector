@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/language-detector", "tools"]
+members = ["crates/language-detector", "tools", "web"]
 resolver = "3"
 
 [workspace.package]
