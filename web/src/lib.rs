@@ -60,6 +60,12 @@ pub struct Analysis {
     pub shares: Vec<Share>,
 }
 
+/// Give the tags of the languages that `text` may be in, most probable first.
+#[wasm_bindgen]
+pub fn candidates(text: &str) -> Vec<String> {
+    Detector::embedded().candidates(text).into_iter().map(|(detection, _)| detection.tag().to_owned()).collect()
+}
+
 /// Position in a text, in bytes and in UTF-16 code units.
 struct Position<'text> {
     text: &'text str,
@@ -162,6 +168,13 @@ mod tests {
         let expected = lines.map(|(line, tag)| (line.to_owned(), tag.map(str::to_owned)));
         assert_eq!(cut(&text, Split::Lines), expected);
         assert_eq!(cut(&text, Split::Sentences).len(), lines.len());
+    }
+
+    #[test]
+    fn a_text_that_may_be_in_several_languages_has_candidates_instead_of_a_tag() {
+        assert_eq!(cut("Hotel", Split::Lines), [("Hotel".to_owned(), None)]);
+        assert!(candidates("Hotel").len() > 1);
+        assert_eq!(candidates("12:30"), Vec::<String>::new());
     }
 
     #[test]

@@ -24,9 +24,21 @@ The gardening workshop moves to the large hall on the second floor. We start at 
 See you soon`,
   },
   {
-    label: "Greek, Danish",
-    text: `Η βιβλιοθήκη θα είναι κλειστή τη Δευτέρα λόγω αργίας. 🎉
-Biblioteket holder lukket på mandag på grund af helligdagen. 🎉`,
+    label: "14 languages",
+    text: `Biblioteket holder lukket på mandag på grund af helligdagen. 🎉
+Die Bibliothek bleibt am Montag wegen des Feiertags geschlossen.
+Η βιβλιοθήκη θα είναι κλειστή τη Δευτέρα λόγω αργίας. 🎉
+The library is closed on Monday because of the holiday.
+La biblioteca estará cerrada el lunes por ser festivo.
+Kirjasto on suljettu maanantaina pyhäpäivän vuoksi.
+La bibliothèque sera fermée lundi en raison du jour férié.
+La biblioteca resterà chiusa lunedì per la festività.
+Biblioteket er stengt på mandag på grunn av helligdagen.
+De bibliotheek is maandag gesloten vanwege de feestdag.
+Biblioteket er stengt på måndag på grunn av heilagdagen.
+Biblioteka będzie nieczynna w poniedziałek z powodu święta.
+A biblioteca estará fechada na segunda-feira devido ao feriado.
+Biblioteket är stängt på måndag på grund av helgdagen.`,
   },
   {
     label: "Fixed line width",

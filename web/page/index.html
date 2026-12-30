@@ -24,19 +24,26 @@
         <div class="examples" role="group" aria-label="Example texts"></div>
       </div>
       <div class="editor" tabindex="-1">
-        <div class="layer" aria-hidden="true"></div>
-        <textarea id="text" rows="1" aria-label="Text" placeholder="Type or paste a text"></textarea>
+        <div class="layer" translate="no" aria-hidden="true"></div>
+        <textarea
+          id="text"
+          rows="1"
+          aria-label="Text"
+          placeholder="Type or paste a text"
+          spellcheck="false"
+          writingsuggestions="false"
+        ></textarea>
       </div>
       <p class="current">Loading the language detection model (4 MB)…</p>
       <section aria-labelledby="shares-title">
         <h2 id="shares-title" class="unseen">Share of each language</h2>
         <div class="bar" aria-hidden="true"></div>
         <ul class="shares"></ul>
-        <p class="note">A paler colour and a question mark mean that the model is less sure.</p>
+        <p class="note"></p>
       </section>
       <details>
         <summary>List of the parts</summary>
-        <ol class="parts"></ol>
+        <ol class="parts" translate="no"></ol>
       </details>
       <p class="unseen" role="status"></p>
     </main>

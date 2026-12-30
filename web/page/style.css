@@ -4,9 +4,26 @@
   --ink: light-dark(#111111, #ffffff);
   --quiet: light-dark(#5a5a5a, #a8a8a8);
   --line: light-dark(#111111, #6b6d72);
+  --da: light-dark(#5d67e0, #7f86ff);
+  --de: light-dark(#e8b004, #ff8c00);
+  --el: light-dark(#54e0ba, #00ba96);
+  --en: light-dark(#e0099b, #eb0794);
+  --es: light-dark(#f07200, #bb6822);
+  --fi: light-dark(#e00500, #f90700);
+  --fr: light-dark(#43a3e0, #008dba);
+  --it: light-dark(#94f472, #adba4a);
+  --nb: light-dark(#00e057, #00d031);
+  --nl: light-dark(#fa5359, #ff647f);
+  --nn: light-dark(#1234ff, #1c69ff);
+  --pl: light-dark(#ff69f8, #f25ff1);
+  --pt: light-dark(#ace3f6, #22bfff);
+  --sv: light-dark(#d7b3ff, #ae30ff);
+  --other: light-dark(#a8a8a8, #9a9a9a);
   --field-padding: 18px;
   --inner-textarea-padding: 0px;
   --around-editor: 430px;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
   text-size-adjust: 100%;
   -webkit-text-size-adjust: 100%;
 }
@@ -41,12 +58,6 @@ h1 {
   letter-spacing: -0.03em;
 }
 
-summary {
-  margin: 0 0 12px;
-  font-size: 20px;
-  font-weight: 700;
-}
-
 p {
   margin: 8px 0 0;
   max-width: 70ch;
@@ -56,7 +67,7 @@ a {
   color: inherit;
 }
 
-:focus-visible,
+:focus-visible:not(textarea),
 .editor:focus-within,
 .switch label:focus-within {
   outline: 3px solid light-dark(#3a64e4, #6cadfe);
@@ -130,6 +141,7 @@ button:hover {
 
 .editor {
   display: grid;
+  grid-template-rows: minmax(max-content, 1fr);
   height: max(240px, 100dvh - var(--around-editor));
   overflow: auto;
   scrollbar-gutter: stable;
@@ -138,7 +150,7 @@ button:hover {
   border: 2px solid var(--line);
   border-radius: 14px;
   font-size: 19px;
-  line-height: 2;
+  line-height: 1.8;
 }
 
 .layer,
@@ -157,6 +169,7 @@ textarea {
 .layer {
   padding-inline: calc(var(--field-padding) + var(--inner-textarea-padding));
   color: transparent;
+  text-decoration-skip-ink: none;
 }
 
 textarea {
@@ -174,42 +187,8 @@ textarea::placeholder {
   color: var(--quiet);
 }
 
-[data-language] {
-  --certainty: calc(0.4 + 0.6 * var(--probability, 1));
-  background: color-mix(in srgb, var(--colour) calc(var(--certainty) * 62%), transparent);
-}
-
-mark {
-  position: relative;
-  padding-block: 1px;
-  border-radius: 5px;
-  color: transparent;
-  box-decoration-break: clone;
-  -webkit-box-decoration-break: clone;
-}
-
-mark:not([data-language]) {
-  outline: 1px dashed var(--quiet);
-  background: none;
-}
-
-mark[data-label]::before {
-  content: attr(data-label);
-  position: absolute;
-  top: -1.05em;
-  left: 0;
-  color: var(--quiet);
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 1.2;
-}
-
-mark.chosen {
-  box-shadow: 0 2px 0 var(--ink);
-}
-
-mark.chosen::before {
-  color: var(--ink);
+.painted {
+  forced-color-adjust: none;
 }
 
 .current {
@@ -263,7 +242,7 @@ details {
   font-weight: 700;
 }
 
-.swatch[data-language] {
+.swatch.painted {
   border-color: transparent;
 }
 
@@ -275,6 +254,9 @@ footer {
 
 summary {
   width: fit-content;
+  margin: 0 0 12px;
+  font-size: 20px;
+  font-weight: 700;
   cursor: pointer;
 }
 
@@ -292,50 +274,20 @@ footer {
   margin-top: 40px;
 }
 
-[data-language="da"] {
-  --colour: light-dark(#5d67e0, #7f86ff);
-}
-[data-language="de"] {
-  --colour: light-dark(#e8b004, #ff8c00);
-}
-[data-language="el"] {
-  --colour: light-dark(#54e0ba, #00ba96);
-}
-[data-language="en"] {
-  --colour: light-dark(#e0099b, #eb0794);
-}
-[data-language="es"] {
-  --colour: light-dark(#f07200, #bb6822);
-}
-[data-language="fi"] {
-  --colour: light-dark(#e00500, #f90700);
-}
-[data-language="fr"] {
-  --colour: light-dark(#43a3e0, #008dba);
-}
-[data-language="it"] {
-  --colour: light-dark(#94f472, #adba4a);
-}
-[data-language="nb"] {
-  --colour: light-dark(#00e057, #00d031);
-}
-[data-language="nl"] {
-  --colour: light-dark(#fa5359, #ff647f);
-}
-[data-language="nn"] {
-  --colour: light-dark(#1234ff, #1c69ff);
-}
-[data-language="pl"] {
-  --colour: light-dark(#ff69f8, #f25ff1);
-}
-[data-language="pt"] {
-  --colour: light-dark(#ace3f6, #22bfff);
-}
-[data-language="sv"] {
-  --colour: light-dark(#d7b3ff, #ae30ff);
-}
-[data-language="other"] {
-  --colour: light-dark(#a8a8a8, #9a9a9a);
+@media print {
+  .editor {
+    display: block;
+    height: auto;
+    overflow: visible;
+  }
+
+  .layer {
+    color: var(--ink);
+  }
+
+  textarea {
+    display: none;
+  }
 }
 
 @media (max-width: 600px) {
