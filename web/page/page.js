@@ -34,7 +34,7 @@ function languageName(tag) {
 }
 
 function describe({ tag, probability }) {
-  if (!tag) return "Too little text to detect the language";
+  if (!tag) return "Not sure about the language";
   return `${languageName(tag)}, ${probability > 0.99 ? "over 99%" : percent.format(probability)} sure`;
 }
 
@@ -60,7 +60,7 @@ function showShares(shares) {
   );
   const undetected = parts.filter((part) => !part.tag).length;
   if (undetected > 0) {
-    const label = `Too little text: ${undetected} ${undetected === 1 ? "part" : "parts"}`;
+    const label = `Not sure: ${undetected} ${undetected === 1 ? "part" : "parts"}`;
     items.push(element("li", {}, swatch(), element("span", {}, label)));
   }
   document.querySelector(".shares").replaceChildren(...items);

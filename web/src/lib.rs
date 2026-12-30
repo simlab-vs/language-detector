@@ -34,7 +34,7 @@ pub struct Part {
     pub start: usize,
     /// Position after the last code unit.
     pub end: usize,
-    /// Tag of the language, or `other`; `None` iff the part is too short or has no letters.
+    /// Tag of the language, or `other`; `None` iff no language is probable enough.
     pub tag: Option<String>,
     /// Probability of the language, `None` iff `tag` is.
     pub probability: Option<f32>,
