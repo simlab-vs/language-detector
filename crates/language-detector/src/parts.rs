@@ -23,19 +23,24 @@ use std::ops::Range;
 
 use crate::{CHANGE_COST, Detection, Detector, words};
 
+/// Characters that end a line: the mandatory breaks of the Unicode standard.
+const LINE_ENDS: [char; 7] = ['\n', '\u{b}', '\u{c}', '\r', '\u{85}', '\u{2028}', '\u{2029}'];
+
 /// Characters that end a sentence when white space follows them.
 const SENTENCE_ENDS: [char; 4] = ['.', '!', '?', '…'];
 
 /// Characters that may stand between the end of a sentence and the white space after it.
-const CLOSING: [char; 8] = ['"', '\'', '”', '’', '»', '«', ')', ']'];
+const CLOSING: [char; 12] = ['"', '\'', '”', '’', '“', '‘', '»', '«', '›', '‹', ')', ']'];
 
 /// How a text is split into parts.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Split {
-    /// A part is a line.
+    /// A part is a line, ended by any of the line breaks of the Unicode standard.
     Lines,
     /// A part is a sentence. A sentence ends at the end of its line, or before white space
-    /// that follows `.`, `!`, `?` or `…` and any closing quotes and brackets.
+    /// that follows `.`, `!`, `?` or `…` and any closing quotes and brackets. It also ends
+    /// after an abbreviation, as in "z. B.", but not at the Greek question mark `;`, which
+    /// is a semicolon in other languages.
     Sentences,
 }
 
@@ -49,7 +54,7 @@ impl Split {
         let mut start = 0;
         let mut ended = false;
         for (index, character) in text.char_indices() {
-            if character == '\n' || (self == Split::Sentences && ended && character.is_whitespace()) {
+            if LINE_ENDS.contains(&character) || (self == Split::Sentences && ended && character.is_whitespace()) {
                 ranges.extend(trimmed(text, start..index));
                 start = index;
             }
@@ -72,7 +77,8 @@ fn trimmed(text: &str, range: Range<usize>) -> Option<Range<usize>> {
 ///
 /// # Invariants
 ///
-/// `probability` is `None` iff `detection` is.
+/// `probability` is `None` iff `detection` is, and `probabilities` is `None` only if
+/// `detection` is.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Part {
     /// Byte range in the text.
@@ -83,6 +89,8 @@ pub struct Part {
     pub detection: Option<Detection>,
     /// Probability of `detection` for the part alone, in [0, 1].
     pub probability: Option<f32>,
+    /// [`Detector::probabilities`] of the part alone.
+    pub probabilities: Option<Vec<f32>>,
     /// Characters, white space left out, of the words that [`crate::cleaned`] keeps.
     pub characters: usize,
 }
@@ -100,10 +108,11 @@ pub struct Share {
 
 impl Detector {
     /// Give the languages of `text` and their shares, largest first: the [`shares`] of its
-    /// sentences, their detections chosen together at [`CHANGE_COST`].
+    /// lines, their detections chosen together at [`CHANGE_COST`].
+    ///
+    /// Of a line in several languages only one is given.
     pub fn languages(&self, text: &str) -> Vec<Share> {
-        let sentences = self.parts(text, Split::Sentences);
-        shares(&self.smoothed(text, sentences, CHANGE_COST))
+        shares(&self.smoothed(self.parts(text, Split::Lines), CHANGE_COST))
     }
 
     /// Give the parts of `text` by `split` with their languages, in the order of the text.
@@ -120,8 +129,10 @@ impl Detector {
     /// Iff `range` is not a range of `text` that starts and ends at character boundaries.
     pub fn part(&self, text: &str, range: Range<usize>) -> Part {
         let part = &text[range.clone()];
-        let (detection, probability) = self.most_probable(part).unzip();
-        Part { range, detection, probability, characters: words(part).map(|word| word.chars().count()).sum() }
+        let probabilities = self.probabilities(part);
+        let (detection, probability) = probabilities.as_deref().and_then(|found| self.most_probable(found)).unzip();
+        let characters = words(part).map(|word| word.chars().count()).sum();
+        Part { range, detection, probability, probabilities, characters }
     }
 }
 
@@ -158,6 +169,11 @@ mod tests {
     #[test]
     fn lines_end_at_line_breaks_only() {
         assert_eq!(split(Split::Lines, "  Eins. Zwei!\r\n\n\u{a0}\nDrei "), ["Eins. Zwei!", "Drei"]);
+        for line_end in LINE_ENDS {
+            for strategy in [Split::Lines, Split::Sentences] {
+                assert_eq!(split(strategy, &format!("eins{line_end}zwei")), ["eins", "zwei"], "{line_end:?}");
+            }
+        }
     }
 
     #[test]
@@ -166,11 +182,15 @@ mod tests {
             split(Split::Sentences, "Eins. Zwei! Er sagt: «Drei?» Vier …\nfünf\r\nsechs 7.5"),
             ["Eins.", "Zwei!", "Er sagt: «Drei?»", "Vier …", "fünf", "sechs 7.5"]
         );
+        for quoted in ["„Drei.“", "‚Drei.‘", "“Three.”", "‘Three.’", "»Drei.«", "›Drei.‹", "(Drei.)"]
+        {
+            assert_eq!(split(Split::Sentences, &format!("{quoted} Vier")).last(), Some(&"Vier"), "{quoted}");
+        }
     }
 
     #[test]
     fn ranges_are_ordered_disjoint_trimmed_and_cover_all_but_white_space() {
-        let pieces = ["a", "é", "。", ".", "!", "»", " ", "\u{a0}", "\n", "\r\n", "\u{200b}", "👍🏽"];
+        let pieces = ["a", "é", "。", ".", "!", "»", " ", "\u{a0}", "\n", "\r", "\u{200b}", "👍🏽"];
         for number in 0..pieces.len().pow(4) {
             let text: String = (0..4).map(|place| pieces[number / pieces.len().pow(place) % pieces.len()]).collect();
             for strategy in [Split::Lines, Split::Sentences] {
@@ -189,7 +209,8 @@ mod tests {
 
     #[test]
     fn shares_are_largest_first_leave_out_undetected_parts_and_sum_to_one() {
-        let part = |detection, characters| Part { range: 0..1, detection, probability: None, characters };
+        let part =
+            |detection, characters| Part { range: 0..1, detection, probability: None, probabilities: None, characters };
         let german = Detection::Language(Language::German);
         let parts = [
             part(Some(Detection::Other), 10),

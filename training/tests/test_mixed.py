@@ -2,7 +2,19 @@ import random
 
 import pytest
 
-from mixed import COMBINATIONS, LAYOUTS, MIXED_TEXTS, SINGLE_BLOCKS, Found, Mixed, characters, mixed, mixed_texts, score
+from mixed import (
+    COMBINATIONS,
+    LAYOUTS,
+    MIXED_TEXTS,
+    SINGLE_BLOCKS,
+    Found,
+    Mixed,
+    characters,
+    found_in,
+    mixed,
+    mixed_texts,
+    score,
+)
 
 
 def parts():
@@ -53,6 +65,13 @@ def test_a_bilingual_line_has_both_languages():
         assert "deutsche" in line and "française" in line and " / " in line
 
 
+def test_a_short_line_of_one_language_is_between_lines_of_the_other():
+    lines = text_of("short line between").text.split("\n")
+    german = ["deutsche" in line for line in lines]
+    assert german[0] == german[-1] != german[len(lines) // 2]
+    assert german.count(german[len(lines) // 2]) == 1
+
+
 def test_texts_are_reproducible_and_need_every_language_of_a_combination():
     made = mixed_texts("table", [parts()])
     assert made == mixed_texts("table", [parts()])
@@ -62,15 +81,23 @@ def test_texts_are_reproducible_and_need_every_language_of_a_combination():
     assert len(made) == len(combinations) * len(LAYOUTS) * MIXED_TEXTS
 
 
+def test_the_characters_of_probable_parts_are_summed_by_language():
+    parts = [[0, 9, "de", 0.99, 8], [10, 20, "en", 0.6, 9], [21, 30, None, None, 7], [31, 40, "de", 0.7, 6]]
+    row = {"detect": "de", "parts": parts}
+    assert found_in(row, 0.0) == Found("de", {"de": 14, "en": 9})
+    assert found_in(row, 0.7) == Found("de", {"de": 14})
+    assert found_in(row, 0.95) == Found("de", {"de": 8})
+
+
 def test_a_perfect_answer_finds_every_language_and_the_main_one():
-    perfect = score(Mixed(("en", "de"), "wrapped", "", {"en": 30, "de": 70}), Found("de", {"de": 0.7, "en": 0.3}))
+    perfect = score(Mixed(("en", "de"), "wrapped", "", {"en": 30, "de": 70}), Found("de", {"de": 7, "en": 3}))
     assert perfect.found and not perfect.false and perfect.detected and perfect.largest
     assert perfect.error == pytest.approx(0.0)
 
 
 def test_missing_and_false_languages_and_the_share_error_are_scored():
     text = Mixed(("en", "de"), "wrapped", "", {"en": 30, "de": 70})
-    wrong = score(text, Found("en", {"de": 0.8, "nl": 0.2}))
+    wrong = score(text, Found("en", {"de": 8, "nl": 2}))
     assert not wrong.found and wrong.false and not wrong.detected and wrong.largest
     assert wrong.error == pytest.approx((0.1 + 0.3 + 0.2) / 2)
     nothing = score(text, Found(None, {}))
@@ -79,6 +106,6 @@ def test_missing_and_false_languages_and_the_share_error_are_scored():
 
 def test_bokmal_and_nynorsk_count_as_one_language():
     text = Mixed(("en", "nn"), "wrapped", "", {"en": 40, "nn": 60})
-    found = score(text, Found("nb", {"nb": 0.5, "nn": 0.1, "en": 0.4}))
+    found = score(text, Found("nb", {"nb": 5, "nn": 1, "en": 4}))
     assert found.found and not found.false and found.detected
     assert found.error == pytest.approx(0.0)

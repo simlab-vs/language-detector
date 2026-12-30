@@ -22,11 +22,11 @@
 //! file `NAME.onnx` on a CUDA GPU or the CPU.
 //!
 //! `parts` reads JSON lines with a string `text` and writes a JSON line per input line:
-//! `detect`, the tag of [`language_detector::Detector::detect`] or null, `shares`, the pairs
-//! of tag and fraction of [`language_detector::shares`], and `parts`, a list of start byte,
-//! end byte, tag or null, and probability or null per part. `SPLIT` is `lines` or
-//! `sentences`, and `COST` that of [`language_detector::Detector::smoothed`], 0 for each part
-//! alone. It uses the model file `MODEL` if given, the embedded model otherwise.
+//! `detect`, the tag of [`language_detector::Detector::detect`] or null, and `parts`, a list
+//! of start byte, end byte, tag or null, probability or null, and characters per part, as
+//! [`language_detector::Part`] has them. `SPLIT` is `lines` or `sentences`, and `COST` that
+//! of [`language_detector::Detector::smoothed`], 0 for each part alone. It uses the model file
+//! `MODEL` if given, the embedded model otherwise.
 
 mod detectors;
 mod network;
@@ -37,7 +37,7 @@ use std::path::Path;
 use std::process::ExitCode;
 use std::time::Instant;
 
-use language_detector::{FeatureSpace, Split, shares};
+use language_detector::{FeatureSpace, Split};
 use rayon::prelude::*;
 
 use crate::detectors::Detector;
@@ -235,19 +235,16 @@ fn parts(split: &str, cost: &str, input: &str, output: &str, model: Option<&str>
 
 /// Give the JSON object `parts` writes for `text`.
 fn parts_line(detector: &language_detector::Detector, text: &str, split: Split, cost: f32) -> serde_json::Value {
-    let parts = detector.smoothed(text, detector.parts(text, split), cost);
-    let shares: Vec<serde_json::Value> =
-        shares(&parts).iter().map(|share| serde_json::json!([share.detection.tag(), share.fraction])).collect();
+    let parts = detector.smoothed(detector.parts(text, split), cost);
     let parts: Vec<serde_json::Value> = parts
         .iter()
         .map(|part| {
             let tag = part.detection.map(language_detector::Detection::tag);
-            serde_json::json!([part.range.start, part.range.end, tag, part.probability])
+            serde_json::json!([part.range.start, part.range.end, tag, part.probability, part.characters])
         })
         .collect();
     serde_json::json!({
         "detect": detector.detect(text).map(language_detector::Detection::tag),
-        "shares": shares,
         "parts": parts,
     })
 }

@@ -3,7 +3,7 @@
 Usage: ``uv run python report.py DETECTOR...`` writes ``out/report.md``. A detector is
 ``run:<recipe>`` (the Python predictions of a run), or a column of the tools binary's
 predictions in ``out/predictions/<table>.tsv`` (``own``, ``lingua-14``, ``model:<recipe>``
-...).
+...); each must have predicted on every table.
 
 A text of one of the 13 languages is right iff the detector gives its language, Bokmål
 and Nynorsk counting as one (``nb``); a text of another language is right iff it gives
@@ -47,18 +47,20 @@ def table(path: Path) -> list[tuple[str, str]]:
         return [tuple(line.rstrip("\n").split("\t", 1)) for line in stream]  # ty: ignore[invalid-explicit-return]
 
 
-def predictions(detector: str, name: str) -> list[str] | None:
-    """Give the predictions of ``detector`` on the table ``name``, ``None`` iff there are none."""
+def predictions(detector: str, name: str) -> list[str]:
+    """Give the predictions of ``detector`` on the table ``name``.
+
+    :raises FileNotFoundError: iff nothing was predicted on the table.
+    :raises LookupError: iff ``detector`` did not predict on it.
+    """
     if detector.startswith("run:"):
         path = OUT / "runs" / detector[4:] / "predictions" / f"{name}.txt"
-        return path.read_text().split("\n")[:-1] if path.exists() else None
+        return path.read_text(encoding="utf-8").split("\n")[:-1]
     path = OUT / "predictions" / f"{name}.tsv"
-    if not path.exists():
-        return None
     lines = path.read_text(encoding="utf-8").split("\n")[:-1]
     header = lines[0].split("\t")
     if detector not in header:
-        return None
+        raise LookupError(f"{path} has no column {detector}")
     column = header.index(detector)
     return [line.split("\t")[column] for line in lines[1:]]
 
@@ -103,17 +105,17 @@ def cells(values: list[float]) -> str:
 
 
 def section(name: str, detectors: list[str]) -> str:
-    """Give the report's section on the table ``name``."""
+    """Give the report's section on the table ``name``.
+
+    :precondition: each of ``detectors`` has ``predictions`` on it.
+    """
     rows = table(OUT / "sets/test" / f"{name}.tsv")
     buckets = " | ".join(f"{low}-{high - 1}" for low, high in TEST_BUCKETS)
     lines = [f"## {name}\n", f"{len(rows)} texts.\n"]
     lines += [f"| Detector | 13 languages: {buckets} | other languages as other: {buckets} |"]
     lines += ["|---|" + "---:|" * 2 * len(TEST_BUCKETS)]
-    found = {}
-    for detector in detectors:
-        if (predicted := predictions(detector, name)) is None:
-            continue
-        found[detector] = predicted
+    found = {detector: predictions(detector, name) for detector in detectors}
+    for detector, predicted in found.items():
         scores = accuracies(rows, predicted)
         nothing = [float("nan")] * len(TEST_BUCKETS)
         targets, other = cells(scores.get("targets", nothing)), cells(scores.get("other", nothing))

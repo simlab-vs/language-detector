@@ -19,13 +19,15 @@ characters (the part of the text attributed to a wrong language).
 import itertools
 import json
 import random
+import re
 import subprocess
 import sys
 import textwrap
-from collections import defaultdict
+from collections import Counter, defaultdict
 from collections.abc import Callable, Iterable
 from dataclasses import asdict, dataclass
 from pathlib import Path
+from typing import Any
 
 from corpora import OTHER, TAGS, label
 from features import TOOLS
@@ -122,6 +124,14 @@ def short(blocks: Blocks, generator: random.Random) -> str:
     return "\n".join(f"{segment}\n{generator.choice(NEUTRAL)}" for block in blocks for segment in block)
 
 
+def inserted(blocks: Blocks, generator: random.Random) -> str:
+    """Give each segment on a line of its own, those of the last block in the middle of the others."""
+    *others, last = blocks
+    lines = [segment for block in others for segment in block]
+    middle = len(lines) // 2
+    return "\n".join([*lines[:middle], *last, *lines[middle:]])
+
+
 def bilingual(blocks: Blocks, generator: random.Random) -> str:
     """Give lines of a segment of each block, separated by slashes."""
     return "\n".join(" / ".join(block[line] for block in blocks) for line in range(min(map(len, blocks))))
@@ -147,12 +157,14 @@ LAYOUTS = {
     "quoted": Layout(quoted),
     "bullets": Layout(bullets),
     "short lines": Layout(short, longest=LONGEST_SHORT),
+    "short line between": Layout(inserted, longest=LONGEST_SHORT, segments=(2, 6), last=(1, 1)),
     "one line": Layout(lambda blocks, generator: joined(blocks, " ")),
     "bilingual lines": Layout(bilingual, longest=LONGEST_SHORT, segments=(4, 4)),
 }
 """Layouts by name: a paragraph per block as one long line; the same with a long last block;
 paragraphs broken by hand; a reply over a quoted message; lists; short lines among amounts,
-dates and addresses; every block in one line; and lines with the same place in each language."""
+dates and addresses; one short line in the middle of others; every block in one line; and
+lines with the same place in each language."""
 
 
 def characters(text: str) -> int:
@@ -248,8 +260,30 @@ SPLITS = ("lines", "sentences")
 CHANGE_COST = 6
 """The crate's ``CHANGE_COST``."""
 
-COSTS = (0, 2, 4, 5, CHANGE_COST, 7, 8, 10)
-"""Costs of a change of language between neighbouring parts compared on the development tables."""
+
+@dataclass(frozen=True)
+class Rule:
+    """Which languages of the parts of a text are reported."""
+
+    cost: int
+    """Cost of a change of language between neighbouring parts, 0 for each part alone."""
+    least: float = 0.0
+    """Least probability of a part that counts."""
+
+    def name(self) -> str:
+        """Give the name in the report."""
+        together = f"change costs {self.cost}" if self.cost else "each part alone"
+        return f"{together}, probability at least {self.least}" if self.least else together
+
+
+COMPARED = (
+    *(Rule(cost) for cost in (0, 2, 3, 4, 5, 6, 7, 8, 10)),
+    *(Rule(0, least) for least in (0.8, 0.9, 0.95, 0.99)),
+)
+"""Rules compared on the development tables."""
+
+REPORTED = (Rule(0), Rule(0, 0.99), Rule(CHANGE_COST))
+"""Rules whose scores on the test tables are reported: each part alone, only sure parts, and the crate's."""
 
 
 @dataclass(frozen=True)
@@ -258,8 +292,8 @@ class Found:
 
     detection: str | None
     """Tag of the whole-text detection, ``None`` for no answer."""
-    fractions: dict[str, float]
-    """Fraction of the characters of each reported tag."""
+    characters: dict[str, int]
+    """Characters of the parts of each reported tag."""
 
 
 @dataclass(frozen=True)
@@ -296,7 +330,7 @@ def score(text: Mixed, found: Found) -> Score:
     :precondition: ``text.shares`` is not empty and its counts are positive.
     """
     truth = fractions_of(dict(text.shares))
-    reported = fractions_of(found.fractions) if found.fractions else {}
+    reported = fractions_of(dict(found.characters)) if found.characters else {}
     largest = max(truth, key=lambda tag: truth[tag])
     return Score(
         found=set(truth) <= set(reported),
@@ -307,16 +341,24 @@ def score(text: Mixed, found: Found) -> Score:
     )
 
 
-def run(table: str, split: str, cost: int, model: str | None) -> list[Found]:
-    """Give what the tools' ``parts`` finds by ``split`` at ``cost`` in each text of ``table``."""
-    output = OUT / "mixed" / f"{table}-{split}-{cost}.jsonl"
+def found_in(row: dict[str, Any], least: float) -> Found:
+    """Give what the parts of at least probability ``least`` of a line of the tools' ``parts`` report."""
+    counts: Counter[str] = Counter()
+    for _, _, tag, probability, count in row["parts"]:
+        if tag is not None and probability >= least:
+            counts[tag] += count
+    return Found(row["detect"], dict(counts))
+
+
+def run(table: str, split: str, rule: Rule, model: str | None) -> list[Found]:
+    """Give what the tools' ``parts`` finds by ``split`` and ``rule`` in each text of ``table``."""
+    output = OUT / "mixed" / f"{table}-{split}-{rule.cost}.jsonl"
     output.parent.mkdir(parents=True, exist_ok=True)
     model_file = [] if model is None else [model]
-    arguments = ["parts", split, str(cost), str(MIXED / f"{table}.jsonl"), str(output), *model_file]
+    arguments = ["parts", split, str(rule.cost), str(MIXED / f"{table}.jsonl"), str(output), *model_file]
     subprocess.run([str(TOOLS), *arguments], check=True)
     with output.open(encoding="utf-8") as stream:
-        rows = [json.loads(line) for line in stream]
-    return [Found(row["detect"], dict(row["shares"])) for row in rows]
+        return [found_in(json.loads(line), rule.least) for line in stream]
 
 
 @dataclass(frozen=True)
@@ -325,7 +367,7 @@ class Row:
 
     table: str
     split: str
-    cost: int
+    rule: Rule
     text: Mixed
     score: Score
 
@@ -337,17 +379,17 @@ def percent(values: Iterable[float]) -> str:
 
 
 def section(title: str, rows: list[Row], key: Callable[[Row], str]) -> list[str]:
-    """Give the Markdown table of the scores of ``rows`` by ``key``, split and cost."""
+    """Give the Markdown table of the scores of ``rows`` by ``key``, split and rule."""
     lines = [
         f"## {title}",
         "",
-        "| | Split | Cost | Texts | Found | False | Share error | Main language by detect | by largest share |",
-        "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+        "| | Split | Rule | Texts | Found | False | Share error | Main language by detect | by largest share |",
+        "| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |",
     ]
-    cells: dict[tuple[str, str, int], list[Score]] = defaultdict(list)
+    cells: dict[tuple[str, str, Rule], list[Score]] = defaultdict(list)
     for row in rows:
-        cells[key(row), row.split, row.cost].append(row.score)
-    for (name, split, cost), scores in cells.items():
+        cells[key(row), row.split, row.rule].append(row.score)
+    for (name, split, rule), scores in cells.items():
         columns = [
             percent(one.found for one in scores),
             percent(one.false for one in scores),
@@ -355,17 +397,19 @@ def section(title: str, rows: list[Row], key: Callable[[Row], str]) -> list[str]
             percent(one.detected for one in scores),
             percent(one.largest for one in scores),
         ]
-        lines.append(f"| {name} | {split} | {cost} | {len(scores)} | {' | '.join(columns)} |")
+        lines.append(f"| {name} | {split} | {rule.name()} | {len(scores)} | {' | '.join(columns)} |")
     return [*lines, ""]
 
 
-def scored(tables: Iterable[str], costs: Iterable[int], model: str | None) -> list[Row]:
-    """Give the scores of the texts of ``tables`` by each of ``SPLITS`` and ``costs``."""
-    return [
-        Row(table, split, cost, text, score(text, found))
-        for table, split, cost in itertools.product(tables, SPLITS, costs)
-        for text, found in zip(read_mixed(table), run(table, split, cost, model), strict=True)
-    ]
+def scored(tables: Iterable[str], rules: Iterable[Rule], model: str | None) -> list[Row]:
+    """Give the scores of the texts of ``tables`` by each of ``SPLITS`` and ``rules``."""
+    rows = []
+    for table in tables:
+        texts = read_mixed(table)
+        for split, rule in itertools.product(SPLITS, rules):
+            found = run(table, split, rule, model)
+            rows.extend(Row(table, split, rule, *pair) for pair in zip(texts, map(score, texts, found), strict=True))
+    return rows
 
 
 def kind(row: Row) -> str:
@@ -373,16 +417,28 @@ def kind(row: Row) -> str:
     return "one language" if len(row.text.combination) == 1 else "several languages"
 
 
+INNER_END = re.compile(r"[.!?…]\S* / ")
+"""The end of a sentence before a slash."""
+
+
+def layout_of(row: Row) -> str:
+    """Give the layout of the text of ``row``, and of bilingual lines whether a sentence ends inside one."""
+    if row.text.layout != "bilingual lines":
+        return row.text.layout
+    return "bilingual lines, " + ("sentences" if INNER_END.search(row.text.text) else "no sentence ends")
+
+
 def main() -> None:
-    """Compare ``COSTS`` on the development tables, score the test tables, and write ``out/mixed.md``."""
+    """Score ``COMPARED`` on the development tables and ``REPORTED`` on the test tables, and write ``out/mixed.md``."""
     model = sys.argv[1] if len(sys.argv) > 1 else None
     report = ["# Languages of the parts of a text", ""]
-    development = scored([f"dev-{name}" for name in DEVELOPMENT], COSTS, model)
-    report += section("Development, by cost", development, lambda row: "all")
-    report += section("Development, by cost and number of languages", development, kind)
-    rows = scored([f"test-{name}" for name in TEST], (0, CHANGE_COST), model)
+    development = scored([f"dev-{name}" for name in DEVELOPMENT], COMPARED, model)
+    report += section("Development", development, lambda row: "all")
+    report += section("Development, by number of languages", development, kind)
+    report += section("Development, by layout", development, lambda row: f"{kind(row)}, {layout_of(row)}")
+    rows = scored([f"test-{name}" for name in TEST], REPORTED, model)
     report += section("Test", rows, kind)
-    report += section("Test, by layout", rows, lambda row: f"{kind(row)}, {row.text.layout}")
+    report += section("Test, by layout", rows, lambda row: f"{kind(row)}, {layout_of(row)}")
     report += section("Test, by source", rows, lambda row: f"{kind(row)}, {row.table}")
     report += section("Test, by languages", rows, lambda row: "+".join(row.text.combination))
     (OUT / "mixed.md").write_text("\n".join(report), encoding="utf-8")

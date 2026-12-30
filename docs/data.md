@@ -30,16 +30,17 @@ language, and German, French and Italian in pairs and all three. Each language g
 block of one to six segments, in a random order; a text in one language has three blocks
 of it. The blocks are not translations of each other. The layouts are:
 
-| Layout          | What                                                                                                         |
-| --------------- | ------------------------------------------------------------------------------------------------------------ |
-| paragraphs      | Each block is one long line, with an empty line between blocks                                               |
-| notice          | The same, and the last block is long: 6 to 12 segments                                                       |
-| wrapped         | Each block is broken into lines of at most 72 to 78 characters                                               |
-| quoted          | The same, and the lines after the first block start with `>`                                                 |
-| bullets         | Each segment is a line of its own after a bullet                                                             |
-| short lines     | Each segment has at most 40 characters and is followed by a line such as an amount, a date or a phone number |
-| one line        | The whole text is one line                                                                                   |
-| bilingual lines | Each line has a segment of at most 40 characters of each language, separated by slashes                      |
+| Layout             | What                                                                                                         |
+| ------------------ | ------------------------------------------------------------------------------------------------------------ |
+| paragraphs         | Each block is one long line, with an empty line between blocks                                               |
+| notice             | The same, and the last block is long: 6 to 12 segments                                                       |
+| wrapped            | Each block is broken into lines of at most 72 to 78 characters                                               |
+| quoted             | The same, and the lines after the first block start with `>`                                                 |
+| bullets            | Each segment is a line of its own after a bullet                                                             |
+| short lines        | Each segment has at most 40 characters and is followed by a line such as an amount, a date or a phone number |
+| short line between | One segment of at most 40 characters is a line in the middle of such lines of the other languages            |
+| one line           | The whole text is one line                                                                                   |
+| bilingual lines    | Each line has a segment of at most 40 characters of each language, separated by slashes                      |
 
 The `dev-` tables are made from development segments of Tatoeba, Thunderbird, and
 FineWeb-2 with C4, and are for choosing parameters. The `test-` tables are made from

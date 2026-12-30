@@ -147,15 +147,15 @@ fn an_uncertain_part_takes_its_neighbours_language_and_certain_ones_keep_theirs(
     let alone = detector.parts(text, Split::Lines);
     let [german, french] = [Language::German, Language::French].map(|language| Some(Detection::Language(language)));
     assert_ne!(alone[1].detection, german);
-    let smoothed = detector.smoothed(text, alone.clone(), CHANGE_COST);
+    let smoothed = detector.smoothed(alone.clone(), CHANGE_COST);
     assert_eq!(detections(&smoothed), [german, german, None, german, french]);
     assert!(smoothed[1].probability < alone[1].probability);
-    assert_eq!(detector.smoothed(text, alone.clone(), 0.0), alone);
+    assert_eq!(detector.smoothed(alone.clone(), 0.0), alone);
 }
 
 #[test]
 fn languages_are_largest_first() {
-    let text = "Die Sitzung findet am Montag im grossen Saal statt. La séance aura lieu lundi.\n\
+    let text = "Die Sitzung findet am Montag im grossen Saal statt.\nLa séance aura lieu lundi.\n\
                 Bitte bringen Sie die Unterlagen mit.";
     let found = languages(text);
     let [german, french] = [Language::German, Language::French].map(Detection::Language);

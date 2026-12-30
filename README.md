@@ -28,18 +28,19 @@ Results and decisions are in [`docs/`](docs): the data and its licences in
 
 Emails often hold their message in two or more languages, such as English and a local
 language, or German, French and Italian in Switzerland. `detect` gives one answer for
-the whole text, usually the language with the most text. `languages` gives every
-language and its share of the text, largest first:
+the whole text, usually the language with the most text. `languages` gives the languages
+of the lines and their shares of the text, largest first:
 
 ```rust
 use language_detector::languages;
 
-for share in languages("Die Sitzung findet am Montag statt. La séance aura lieu lundi.") {
+for share in languages("Die Sitzung findet am Montag statt.\nLa séance aura lieu lundi.") {
     println!("{}: {:.0} %", share.detection.tag(), 100.0 * share.fraction);
 }
 ```
 
-Its steps can also be used alone, for example to show the language of each line:
+Its steps can also be used alone, for example to show the language of each line, or to
+split by sentences instead:
 
 ```rust
 use language_detector::{CHANGE_COST, Detector, Split, shares};
@@ -47,7 +48,7 @@ use language_detector::{CHANGE_COST, Detector, Split, shares};
 let detector = Detector::embedded();
 let text = "Die Sitzung findet am Montag statt.\nLa séance aura lieu lundi.\nOk";
 let alone = detector.parts(text, Split::Lines);
-let together = detector.smoothed(text, alone, CHANGE_COST);
+let together = detector.smoothed(alone, CHANGE_COST);
 let shares = shares(&together);
 ```
 
@@ -59,8 +60,9 @@ let shares = shares(&together);
    uncertain part takes its neighbours' language.
 3. `shares` sums the parts up.
 
-`languages` splits by sentences and smooths. How often it is right, and when lines are
-the better choice, is in [`docs/results.md`](docs/results.md#texts-in-several-languages).
+`languages` splits by lines and smooths. Split by sentences if a line can have several
+languages. How often each way is right is in
+[`docs/results.md`](docs/results.md#texts-in-several-languages).
 
 ## Layout
 
@@ -93,6 +95,7 @@ cd training
 uv run python sources.py                  # fetch and verify every pinned file
 uv run python pipeline.py held-out        # write the development, test and mixed tables to out/sets/
 uv run python pipeline.py train recipes/linear-18-clean.toml   # out/runs/linear-18-clean/
+mkdir -p out/predictions
 for table in out/sets/test/*.tsv; do      # predictions of the other detectors
   ../target/release/language-detector-tools predict own,lingua-22,langid,whatlang "$table" "out/predictions/$(basename "$table")"
 done

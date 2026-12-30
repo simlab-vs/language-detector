@@ -229,13 +229,13 @@ impl Detector {
     /// [`Detection::Other`] when no language has most of the text. [`Detector::languages`]
     /// gives every language, the one with the most text first.
     pub fn detect(&self, text: &str) -> Option<Detection> {
-        Some(self.most_probable(text)?.0)
+        Some(self.most_probable(&self.probabilities(text)?)?.0)
     }
 
-    /// Give the detection of `text` and its probability, `None` iff [`Detector::detect`] is.
-    fn most_probable(&self, text: &str) -> Option<(Detection, f32)> {
-        let probabilities = self.probabilities(text)?;
-        let best = highest(&probabilities);
+    /// Give the most probable class of a text with [`Detector::probabilities`]
+    /// `probabilities`, and its probability, `None` iff that is below [`LEAST_PROBABILITY`].
+    fn most_probable(&self, probabilities: &[f32]) -> Option<(Detection, f32)> {
+        let best = highest(probabilities);
         (probabilities[best] >= LEAST_PROBABILITY).then(|| (self.model.classes()[best], probabilities[best]))
     }
 
