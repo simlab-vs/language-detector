@@ -6,6 +6,7 @@
   --line: light-dark(#111111, #6b6d72);
   --field-padding: 18px;
   --inner-textarea-padding: 0px;
+  --around-editor: 430px;
   text-size-adjust: 100%;
   -webkit-text-size-adjust: 100%;
 }
@@ -24,7 +25,7 @@
 body {
   max-width: 1000px;
   margin: 0 auto;
-  padding: clamp(20px, 4vw, 48px) max(16px, 3vw);
+  padding: clamp(16px, 3vw, 32px) max(16px, 3vw);
   background: var(--ground);
   color: var(--ink);
   font:
@@ -40,7 +41,6 @@ h1 {
   letter-spacing: -0.03em;
 }
 
-h2,
 summary {
   margin: 0 0 12px;
   font-size: 20px;
@@ -81,7 +81,7 @@ a {
 .controls {
   justify-content: space-between;
   gap: 12px 24px;
-  margin: 28px 0 14px;
+  margin: 20px 0 14px;
 }
 
 .switch {
@@ -130,8 +130,10 @@ button:hover {
 
 .editor {
   display: grid;
-  height: clamp(260px, 54vh, 640px);
+  height: max(240px, 100dvh - var(--around-editor));
   overflow: auto;
+  scrollbar-gutter: stable;
+  scroll-padding-block: 0.6em;
   resize: vertical;
   border: 2px solid var(--line);
   border-radius: 14px;
@@ -160,6 +162,7 @@ textarea {
 textarea {
   z-index: 1;
   width: 100%;
+  field-sizing: content;
   overflow: hidden;
   resize: none;
   outline: 0;
@@ -214,9 +217,12 @@ mark.chosen::before {
   font-weight: 600;
 }
 
-section,
+section {
+  margin-top: 10px;
+}
+
 details {
-  margin-top: 32px;
+  margin-top: 28px;
 }
 
 .bar {
@@ -330,4 +336,22 @@ footer {
 }
 [data-language="other"] {
   --colour: light-dark(#a8a8a8, #9a9a9a);
+}
+
+@media (max-width: 600px) {
+  :root {
+    --around-editor: 500px;
+  }
+
+  .examples {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin: -5px;
+    padding: 5px;
+  }
+
+  button {
+    flex: none;
+  }
 }

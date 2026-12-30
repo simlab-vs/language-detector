@@ -1,4 +1,4 @@
-import initialise, { Split, analyse } from "./detector/language_detector_web.js";
+import initialise, { Analyser, Split } from "./detector/language_detector_web.js";
 import { examples } from "./examples.js";
 import { showMarks } from "./layer.js";
 
@@ -17,6 +17,10 @@ const percent = new Intl.NumberFormat("en", { style: "percent" });
 let parts = [];
 let marks = [];
 let announcement;
+let analyser;
+
+/** State of the current frame: whether it shows an update, and whether the text changed after it. */
+const frame = { updated: false, outdated: false };
 
 /** Give a new element with `properties` and `children`. */
 function element(name, properties = {}, ...children) {
@@ -107,7 +111,7 @@ function announce(shares) {
 }
 
 function update() {
-  const { parts: found, shares: fractions } = analyse(field.value, selectedSplit());
+  const { parts: found, shares: fractions } = analyser.analyse(field.value, selectedSplit());
   parts = found.map(({ start, end, tag, probability }) => ({ start, end, tag, probability }));
   const shares = fractions.map(({ tag, fraction }) => ({ tag, fraction }));
   marks = showMarks(layer, field.value, parts);
@@ -115,6 +119,21 @@ function update() {
   showCurrent();
   showList();
   announce(shares);
+}
+
+/** Update the page now, or in the next frame iff this one already shows an update and nothing was pasted. */
+function updateOncePerFrame({ inputType } = {}) {
+  if (frame.updated && inputType !== "insertFromPaste") {
+    frame.outdated = true;
+    return;
+  }
+  update();
+  frame.updated = true;
+  requestAnimationFrame(() => {
+    const { outdated } = frame;
+    Object.assign(frame, { updated: false, outdated: false });
+    if (outdated) updateOncePerFrame();
+  });
 }
 
 /** Replace the text of the field as typing does, so that the browser can undo it. */
@@ -136,7 +155,7 @@ function addExamples() {
 }
 
 function listen() {
-  field.addEventListener("input", update);
+  field.addEventListener("input", updateOncePerFrame);
   field.addEventListener("pointermove", (event) => showCurrent(partAtPointer(event)));
   field.addEventListener("pointerleave", () => showCurrent());
   document.addEventListener("selectionchange", () => showCurrent());
@@ -153,6 +172,7 @@ async function start() {
     current.textContent = `The language detection model could not be loaded. ${error}`;
     return;
   }
+  analyser = new Analyser();
   listen();
   update();
 }

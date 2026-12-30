@@ -2,6 +2,8 @@
 //!
 //! Positions in a text are in UTF-16 code units, as JavaScript counts them.
 
+use std::collections::HashMap;
+
 use language_detector::{Detector, shares};
 use wasm_bindgen::prelude::wasm_bindgen;
 
@@ -78,25 +80,62 @@ impl Position<'_> {
     }
 }
 
-/// Give the parts of `text` by `split`, and the share of each language.
+/// A detector that keeps the parts of the last text by their content, so that after an edit
+/// it reads only the parts that changed.
 #[wasm_bindgen]
-pub fn analyse(text: &str, split: Split) -> Analysis {
-    let found = Detector::embedded().parts(text, split.into());
-    let mut position = Position { text, bytes: 0, code_units: 0 };
-    let shares = shares(&found)
-        .into_iter()
-        .map(|share| Share { tag: share.detection.tag().to_owned(), fraction: share.fraction })
-        .collect();
-    let parts = found
-        .into_iter()
-        .map(|part| Part {
-            start: position.advance(part.range.start),
-            end: position.advance(part.range.end),
-            tag: part.detection.map(|detection| detection.tag().to_owned()),
-            probability: part.probability,
-        })
-        .collect();
-    Analysis { parts, shares }
+#[derive(Debug, Default)]
+pub struct Analyser {
+    known: HashMap<String, language_detector::Part>,
+}
+
+#[wasm_bindgen]
+impl Analyser {
+    /// Give an analyser that has seen no text.
+    #[wasm_bindgen(constructor)]
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Give the parts of `text` by `split`, and the share of each language.
+    pub fn analyse(&mut self, text: &str, split: Split) -> Analysis {
+        let found = self.parts(text, split.into());
+        let shares = shares(&found)
+            .into_iter()
+            .map(|share| Share { tag: share.detection.tag().to_owned(), fraction: share.fraction })
+            .collect();
+        let mut position = Position { text, bytes: 0, code_units: 0 };
+        let parts = found
+            .into_iter()
+            .map(|part| Part {
+                start: position.advance(part.range.start),
+                end: position.advance(part.range.end),
+                tag: part.detection.map(|detection| detection.tag().to_owned()),
+                probability: part.probability,
+            })
+            .collect();
+        Analysis { parts, shares }
+    }
+
+    /// Give [`Detector::parts`] of `text`, and keep them in place of those of the last text.
+    fn parts(&mut self, text: &str, split: language_detector::Split) -> Vec<language_detector::Part> {
+        let mut read = HashMap::new();
+        let parts = split
+            .ranges(text)
+            .into_iter()
+            .map(|range| {
+                let content = &text[range.clone()];
+                let known = self.known.get(content).or_else(|| read.get(content)).cloned();
+                let part = match known {
+                    Some(part) => language_detector::Part { range, ..part },
+                    None => Detector::embedded().part(text, range),
+                };
+                read.insert(content.to_owned(), part.clone());
+                part
+            })
+            .collect();
+        self.known = read;
+        parts
+    }
 }
 
 #[cfg(test)]
@@ -107,7 +146,7 @@ mod tests {
     fn cut(text: &str, split: Split) -> Vec<(String, Option<String>)> {
         let code_units: Vec<u16> = text.encode_utf16().collect();
         let part_text = |part: &Part| String::from_utf16(&code_units[part.start..part.end]).expect("whole characters");
-        analyse(text, split).parts.iter().map(|part| (part_text(part), part.tag.clone())).collect()
+        Analyser::new().analyse(text, split).parts.iter().map(|part| (part_text(part), part.tag.clone())).collect()
     }
 
     #[test]
@@ -127,6 +166,22 @@ mod tests {
 
     #[test]
     fn an_empty_text_has_no_parts_and_no_shares() {
-        assert_eq!(analyse(" \n", Split::Lines), Analysis { parts: Vec::new(), shares: Vec::new() });
+        assert_eq!(Analyser::new().analyse(" \n", Split::Lines), Analysis { parts: Vec::new(), shares: Vec::new() });
+    }
+
+    #[test]
+    fn an_edited_text_is_analysed_as_a_new_one() {
+        let texts = [
+            "Vielen Dank für Ihre Antwort.\nThe meeting starts at ten.",
+            "🎉\nThe meeting starts at ten.\nVielen Dank für Ihre Antwort. The meeting starts at ten.",
+            "",
+            "Vielen Dank für Ihre Antwort. Vielen Dank für Ihre Antwort. Hej",
+        ];
+        let mut analyser = Analyser::new();
+        for text in texts {
+            for split in [Split::Lines, Split::Sentences] {
+                assert_eq!(analyser.analyse(text, split), Analyser::new().analyse(text, split));
+            }
+        }
     }
 }

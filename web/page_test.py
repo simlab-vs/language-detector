@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["playwright==1.66.0", "pytest==9.1.1"]
+# dependencies = ["pillow==13.0.0", "playwright==1.66.0", "pytest==9.1.1"]
 # ///
 """Tests of the built page in Chromium.
 
@@ -15,9 +15,11 @@ import threading
 from collections.abc import Iterator
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from io import BytesIO
 from pathlib import Path
 
 import pytest
+from PIL import Image, ImageChops
 from playwright.sync_api import Browser, Page, expect, sync_playwright
 
 PAGE = Path(__file__).resolve().parent / "page"
@@ -68,9 +70,9 @@ def address() -> Iterator[str]:
 
 @pytest.fixture(scope="session")
 def browser() -> Iterator[Browser]:
-    """Give a browser."""
+    """Give a browser that shows its scrollbars."""
     with sync_playwright() as playwright:
-        yield playwright.chromium.launch()
+        yield playwright.chromium.launch(ignore_default_args=["--hide-scrollbars"])
 
 
 @pytest.fixture
@@ -81,6 +83,30 @@ def page(browser: Browser, address: str) -> Iterator[Page]:
     page.wait_for_selector("mark")
     yield page
     page.close()
+
+
+OVERFLOW = """() => {
+  const [editor, field, layer] = [".editor", "#text", ".layer"].map((selector) => document.querySelector(selector));
+  const [top, left] = [layer.getBoundingClientRect().top, layer.getBoundingClientRect().left];
+  const place = field.getBoundingClientRect();
+  return {
+    overflows: editor.scrollHeight > editor.clientHeight,
+    scrollbar: editor.offsetWidth - editor.clientWidth,
+    hidden: field.scrollHeight - field.clientHeight + field.scrollTop,
+    apart: [place.top - top, place.left - left, field.clientWidth - layer.clientWidth],
+    width: layer.clientWidth,
+  };
+}"""
+"""Script that tells how far the field and the layer behind it are apart, and what the field hides of its text."""
+
+
+def ink(page: Page, colours: str) -> Image.Image:
+    """Give a picture of the editor's text in the `colours` of the field and the layer."""
+    plain = "mark { background: none; outline: 0; box-shadow: none } mark::before { content: none }"
+    style = page.add_style_tag(content=f"{plain} textarea {{ caret-color: transparent }} {colours}")
+    picture = Image.open(BytesIO(page.locator(".editor").screenshot())).convert("L")
+    style.evaluate("style => style.remove()")
+    return picture
 
 
 def marks(page: Page) -> list[tuple[str, str | None]]:
@@ -132,6 +158,27 @@ def test_the_language_at_the_cursor_and_the_shares_are_named(page: Page) -> None
     expect(page.locator(".current")).to_contain_text("German, ")
     names = page.eval_on_selector_all(".shares li", "items => items.map(item => item.children[1].textContent)")
     assert sorted(names) == ["English", "French", "German", "Greek"]
+
+
+@pytest.mark.parametrize("width", [1100, 390])
+def test_colours_stay_behind_their_text_when_it_overflows(page: Page, width: int) -> None:
+    page.set_viewport_size({"width": width, "height": 700})
+    page.fill("#text", "")
+    before = page.evaluate(OVERFLOW)
+    for line in LINES * 5:
+        page.keyboard.insert_text(line)
+        page.keyboard.press("Enter")
+    page.locator(".editor").hover()
+    for step in [0, -5000, 130, 5000]:
+        page.mouse.wheel(0, step)
+        page.wait_for_timeout(200)
+        state = page.evaluate(OVERFLOW)
+        assert state["overflows"]
+        assert state["scrollbar"] > 4
+        assert (state["hidden"], state["apart"], state["width"]) == (0, [0, 0, 0], before["width"])
+        field = ink(page, "textarea { color: black } .layer mark { color: transparent }")
+        layer = ink(page, "textarea { color: transparent } .layer, .layer mark { color: black }")
+        assert ImageChops.difference(field, layer).point(lambda value: 255 * (value > 60)).getbbox() is None
 
 
 @pytest.mark.parametrize("scheme", ["light", "dark"])
