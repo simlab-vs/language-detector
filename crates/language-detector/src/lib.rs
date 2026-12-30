@@ -13,18 +13,18 @@
 //!
 //! [`detect`] gives one class for the whole text. For a text that holds its message in
 //! several languages, such as English and a local language, it is usually the language
-//! with the most text. [`languages`] gives the language of each line or sentence and each
-//! language's share of the text.
+//! with the most text. [`Detector::parts`] gives the language of each line or sentence and
+//! [`shares`] each language's share of the text.
 
 pub mod features;
 pub mod model;
-pub mod segments;
+pub mod parts;
 
 use std::sync::LazyLock;
 
 pub use features::FeatureSpace;
 pub use model::{FormatError, Model};
-pub use segments::{Languages, Segment, Share, languages};
+pub use parts::{Part, Share, Split, shares};
 
 /// A language the model detects.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -144,9 +144,15 @@ pub const SHORTEST_DETECTED: usize = 12;
 /// addresses, joined by single spaces: the text the model reads. `None` iff they have fewer
 /// than [`SHORTEST_DETECTED`] characters.
 pub fn cleaned(text: &str) -> Option<String> {
-    let words: Vec<&str> = text.split_whitespace().filter(|word| !is_address_like(word)).collect();
+    let words: Vec<&str> = words(text).collect();
     let characters: usize = words.iter().map(|word| word.chars().count()).sum();
     (characters >= SHORTEST_DETECTED).then(|| words.join(" "))
+}
+
+/// Give the words of `text` that are not URLs, host names starting with `www.` or email
+/// addresses, in its order.
+fn words(text: &str) -> impl Iterator<Item = &str> {
+    text.split_whitespace().filter(|word| !is_address_like(word))
 }
 
 /// True iff `word` is a URL, a host name starting with `www.` or an email address, whose
@@ -192,12 +198,19 @@ impl Detector {
     ///
     /// The scores are of the whole text. For a text in several languages, the class is
     /// usually the language with the most text, but may be another of them, or
-    /// [`Detection::Other`] when no language has most of the text. [`Detector::languages`]
-    /// gives every language, and [`Languages::dominant`] the one with the most text.
+    /// [`Detection::Other`] when no language has most of the text. [`Detector::parts`] gives
+    /// the language of each part.
     pub fn detect(&self, text: &str) -> Option<Detection> {
-        let scores = self.model.scores(&cleaned(text)?)?;
-        let best = (0..scores.len()).fold(0, |best, class| if scores[class] > scores[best] { class } else { best });
-        Some(self.model.classes()[best])
+        Some(self.most_probable(text)?.0)
+    }
+
+    /// Give the class with the highest score for `text` and its probability, `None` iff
+    /// [`Detector::detect`] is.
+    fn most_probable(&self, text: &str) -> Option<(Detection, f32)> {
+        let probabilities = self.probabilities(text)?;
+        let best = (0..probabilities.len())
+            .fold(0, |best, class| if probabilities[class] > probabilities[best] { class } else { best });
+        Some((self.model.classes()[best], probabilities[best]))
     }
 
     /// Give the probability of each class of [`Model::classes`] for `text`, in its order,

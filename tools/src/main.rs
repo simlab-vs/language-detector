@@ -7,7 +7,7 @@
 //! language-detector-tools features BITS LONGEST_NGRAM WORDS INPUT.tsv OUTPUT_DIRECTORY
 //! language-detector-tools predict DETECTORS INPUT.tsv OUTPUT.tsv [MODEL...]
 //! language-detector-tools speed DETECTORS INPUT.tsv [MODEL...]
-//! language-detector-tools languages INPUT.jsonl OUTPUT.jsonl [MODEL]
+//! language-detector-tools parts SPLIT INPUT.jsonl OUTPUT.jsonl [MODEL]
 //! ```
 //!
 //! `features` writes the features of [`language_detector::cleaned`] of each text in CSR
@@ -21,11 +21,11 @@
 //! file `MODEL` `NAME.bin`, or `network-cuda:NAME` or `network-cpu:NAME` for the network
 //! file `NAME.onnx` on a CUDA GPU or the CPU.
 //!
-//! `languages` reads JSON lines with a string `text` and writes a JSON line per input
-//! line: `detect`, the tag of [`language_detector::Detector::detect`] or null, `shares`,
-//! the pairs of tag and fraction of [`language_detector::Detector::languages`], and
-//! `segments`, its triples of start byte, end byte and tag. It uses the model file `MODEL`
-//! if given, the embedded model otherwise.
+//! `parts` reads JSON lines with a string `text` and writes a JSON line per input line:
+//! `detect`, the tag of [`language_detector::Detector::detect`] or null, `shares`, the pairs
+//! of tag and fraction of [`language_detector::shares`], and `parts`, a list of start byte,
+//! end byte, tag or null, and probability or null per part. `SPLIT` is `lines` or
+//! `sentences`. It uses the model file `MODEL` if given, the embedded model otherwise.
 
 mod detectors;
 mod network;
@@ -36,7 +36,7 @@ use std::path::Path;
 use std::process::ExitCode;
 use std::time::Instant;
 
-use language_detector::FeatureSpace;
+use language_detector::{FeatureSpace, Split, shares};
 use rayon::prelude::*;
 
 use crate::detectors::Detector;
@@ -47,8 +47,8 @@ fn main() -> ExitCode {
         ["features", bits, ngram, words, input, output] => features(bits, ngram, words, input, output),
         ["predict", names, input, output, models @ ..] => predict(names, input, output, models),
         ["speed", names, input, models @ ..] => speed(names, input, models),
-        ["languages", input, output] => languages(input, output, None),
-        ["languages", input, output, model] => languages(input, output, Some(model)),
+        ["parts", split, input, output] => parts(split, input, output, None),
+        ["parts", split, input, output, model] => parts(split, input, output, Some(model)),
         _ => Err("usage: see the documentation of tools/src/main.rs".to_owned()),
     };
     match result {
@@ -190,14 +190,19 @@ fn speed(names: &str, input: &str, models: &[&str]) -> Result<(), String> {
     Ok(())
 }
 
-/// Write the whole-text detection and the languages by segment of each text of the JSON
-/// lines `input` to `output`, by the model file `model` or the embedded model.
+/// Write the whole-text detection and the parts by `split` of each text of the JSON lines
+/// `input` to `output`, by the model file `model` or the embedded model.
 ///
 /// # Errors
 ///
-/// A message iff a file cannot be read or written, the model file is invalid, or a line is
-/// not a JSON object with a string `text`.
-fn languages(input: &str, output: &str, model: Option<&str>) -> Result<(), String> {
+/// A message iff `split` is unknown, a file cannot be read or written, the model file is
+/// invalid, or a line is not a JSON object with a string `text`.
+fn parts(split: &str, input: &str, output: &str, model: Option<&str>) -> Result<(), String> {
+    let split = match split {
+        "lines" => Split::Lines,
+        "sentences" => Split::Sentences,
+        other => return Err(format!("{other}: expected lines or sentences")),
+    };
     let owned = match model {
         Some(path) => {
             let bytes = fs::read(path).map_err(|error| format!("{path}: {error}"))?;
@@ -217,7 +222,7 @@ fn languages(input: &str, output: &str, model: Option<&str>) -> Result<(), Strin
                 .ok_or_else(|| format!("{input}:{}: not an object with a string text", number + 1))
         })
         .collect::<Result<_, _>>()?;
-    let lines: Vec<String> = texts.par_iter().map(|text| languages_line(detector, text).to_string()).collect();
+    let lines: Vec<String> = texts.par_iter().map(|text| parts_line(detector, text, split).to_string()).collect();
     let file = fs::File::create(output).map_err(|error| format!("{output}: {error}"))?;
     let mut writer = BufWriter::new(file);
     for line in lines {
@@ -226,19 +231,21 @@ fn languages(input: &str, output: &str, model: Option<&str>) -> Result<(), Strin
     writer.flush().map_err(|error| format!("{output}: {error}"))
 }
 
-/// Give the JSON object `languages` writes for `text`.
-fn languages_line(detector: &language_detector::Detector, text: &str) -> serde_json::Value {
-    let found = detector.languages(text);
+/// Give the JSON object `parts` writes for `text`.
+fn parts_line(detector: &language_detector::Detector, text: &str, split: Split) -> serde_json::Value {
+    let parts = detector.parts(text, split);
     let shares: Vec<serde_json::Value> =
-        found.shares.iter().map(|share| serde_json::json!([share.detection.tag(), share.fraction])).collect();
-    let segments: Vec<serde_json::Value> = found
-        .segments
+        shares(&parts).iter().map(|share| serde_json::json!([share.detection.tag(), share.fraction])).collect();
+    let parts: Vec<serde_json::Value> = parts
         .iter()
-        .map(|segment| serde_json::json!([segment.range.start, segment.range.end, segment.detection.tag()]))
+        .map(|part| {
+            let tag = part.detection.map(language_detector::Detection::tag);
+            serde_json::json!([part.range.start, part.range.end, tag, part.probability])
+        })
         .collect();
     serde_json::json!({
         "detect": detector.detect(text).map(language_detector::Detection::tag),
         "shares": shares,
-        "segments": segments,
+        "parts": parts,
     })
 }
