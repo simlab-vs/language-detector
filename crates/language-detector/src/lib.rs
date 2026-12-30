@@ -146,8 +146,7 @@ impl Detection {
 
 /// Least probability of a detection: a detection is more probable than not.
 ///
-/// On held-out texts of 3 to 5, 6 to 8, 9 to 11 and 12 to 19 characters, 14, 11, 8 and 5 %
-/// of the detections are wrong, and 28, 16, 8 and 4 % of the texts get none.
+/// How often detections are right, wrong and missing, by length, is in `docs/results.md`.
 pub const LEAST_PROBABILITY: f32 = 0.5;
 
 /// Probability that the classes of [`Detector::candidates`] reach together.
