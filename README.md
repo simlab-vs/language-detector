@@ -65,8 +65,7 @@ is more accurate on the held-out texts and about 100 times faster
 
 Requirements: Rust (the toolchain of `rust-toolchain.toml`), [uv](https://docs.astral.sh/uv/),
 about 3 GB of disk for the data, 8 GB of memory, and for the networks an NVIDIA GPU with
-CUDA 13. The Tatoeba snapshot is a release asset of this repository, downloaded through
-the GitHub API with the token of `GITHUB_TOKEN` or of a `gh` login if there is one.
+CUDA 13. The Tatoeba snapshot is a release asset of this repository.
 
 ```sh
 cargo build --release -p language-detector-tools

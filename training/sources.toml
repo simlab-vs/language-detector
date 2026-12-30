@@ -15,7 +15,7 @@ reader = "tatoeba"
 [[source.file]]
 # Release data-tatoeba-2026-12-29 of this repository.
 path = "snapshots/tatoeba-2026-12-29.tar.xz"
-url = "https://api.github.com/repos/simlab-vs/language-detector/releases/assets/964174088"
+url = "https://github.com/simlab-vs/language-detector/releases/download/data-tatoeba-2026-12-29/tatoeba-2026-12-29.tar.xz"
 sha256 = "847ee3a8c9448d066f7f6ab343c404db020d3a321217ebe7127479ebacc2262f"
 
 [[source]]
